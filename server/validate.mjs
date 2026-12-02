@@ -145,3 +145,22 @@ export function parseTodoInput(body, { partial = false } = {}) {
     dueDate: body.dueDate === undefined ? null : todoParsers.dueDate(body.dueDate),
   };
 }
+
+// null 表示尚未評估，0 則是已評估為 L0；兩者不可混用。
+export function parseMemberProfileInput(body) {
+  assertObject(body, ['levels', 'note']);
+  const patch = {};
+  if (Object.hasOwn(body, 'levels')) {
+    if (!Array.isArray(body.levels) || body.levels.length !== 9
+      || !Array.from(body.levels).every(level => level === null || (Number.isInteger(level) && level >= 0 && level <= 6))) {
+      throw new InputError('levels', '能力必須包含九項，每項為未評估或 L0～L6 整數');
+    }
+    patch.levels = [...body.levels];
+  }
+  if (Object.hasOwn(body, 'note')) {
+    if (typeof body.note !== 'string' || body.note.length > 4000) throw new InputError('note', '個人註記必須是文字，最多 4000 字');
+    patch.note = body.note;
+  }
+  if (!Object.keys(patch).length) throw new InputError('body', '至少要修改一個欄位');
+  return patch;
+}

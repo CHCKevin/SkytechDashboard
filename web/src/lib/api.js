@@ -51,6 +51,9 @@ export const searchUsers = query => request(`/api/users/search?q=${encodeURIComp
 export const getHall = date => request(`/api/hall?date=${encodeURIComponent(date)}`);
 export const addHallMember = userId => request('/api/hall/members', { method: 'POST', body: { userId } });
 export const removeHallMember = userId => request(`/api/hall/members/${userId}`, { method: 'DELETE' });
+export const listMembers = () => request('/api/members');
+export const getMemberProfile = userId => request(`/api/members/${userId}/profile`);
+export const updateMemberProfile = (userId, patch) => request(`/api/members/${userId}/profile`, { method: 'PATCH', body: patch });
 export const listTodos = () => request('/api/todos');
 export const createTodo = input => request('/api/todos', { method: 'POST', body: input });
 export const updateTodo = (id, patch) => request(`/api/todos/${id}`, { method: 'PATCH', body: patch });

@@ -10,6 +10,7 @@ import { createDemoSource } from '../server/demo.mjs';
 import { createQuestStore } from '../server/quests.mjs';
 import { createHallStore, HallStoreError } from '../server/hall.mjs';
 import { createTodoStore, TodoStoreError } from '../server/todos.mjs';
+import { createMemberProfileStore } from '../server/member-profiles.mjs';
 import { SourceError } from '../server/openproject/errors.mjs';
 
 const CSP = "default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
@@ -20,6 +21,7 @@ async function withServer(overrides, run) {
   const options = {
     source: createDemoSource({ today: '2026-11-16' }), quests: createQuestStore(join(dir, 'quests.json')),
     hall: createHallStore(join(dir, 'hall.json')), todos: createTodoStore(join(dir, 'todos.json')), leaveWorkPackageId: 200,
+    profiles: createMemberProfileStore(join(dir, 'member-profiles.json')),
     mode: 'demo', dailyTargetHours: 8,
     staticFiles: { '/': { path: join(dir, 'index.html'), type: 'text/html; charset=utf-8' } },
     ...overrides,
@@ -54,6 +56,99 @@ function send(port, path, { method = 'GET', headers = {}, body, setHost } = {}) 
 const write = (port, path, method, body) => send(port, path, {
   method, body,
   headers: { 'X-Quest-Board': '1', Origin: `http://127.0.0.1:${port}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+});
+
+test('member roster shares the hall without requiring time-entry access', async () => {
+  const source = { ...createDemoSource(), listEntriesForUsers: async () => { throw new Error('must not call'); } };
+  await withServer({ source }, async port => {
+    assert.deepEqual((await send(port, '/api/members')).json, []);
+    await write(port, '/api/hall/members', 'POST', { userId: 11 });
+    assert.deepEqual((await send(port, '/api/members')).json, [{ userId: 11, name: '劍士 小華' }]);
+    await write(port, '/api/hall/members/11', 'DELETE');
+    assert.deepEqual((await send(port, '/api/members')).json, []);
+  });
+});
+
+test('member profile API preserves partial updates and removed members retain their profiles on rejoin', async () => {
+  await withServer({}, async port => {
+    await write(port, '/api/hall/members', 'POST', { userId: 11 });
+    const initial = await send(port, '/api/members/11/profile');
+    assert.equal(initial.status, 200);
+    assert.deepEqual(initial.json, { userId: 11, levels: Array(9).fill(null), note: '' });
+    assert.equal((await write(port, '/api/members/11/profile', 'PATCH', { levels: Array(9).fill(0) })).status, 200);
+    const updated = await write(port, '/api/members/11/profile', 'PATCH', { note: '第一行\n第二行' });
+    assert.deepEqual(updated.json, { userId: 11, levels: Array(9).fill(0), note: '第一行\n第二行' });
+    await write(port, '/api/hall/members/11', 'DELETE');
+    assert.equal((await send(port, '/api/members/11/profile')).status, 404);
+    assert.equal((await write(port, '/api/members/11/profile', 'PATCH', { note: 'removed' })).status, 404);
+    await write(port, '/api/hall/members', 'POST', { userId: 11 });
+    assert.deepEqual((await send(port, '/api/members/11/profile')).json, updated.json);
+  });
+});
+
+test('member profile validation rejects bad IDs, patches and levels while accepting maximum note length', async () => {
+  await withServer({}, async port => {
+    await write(port, '/api/hall/members', 'POST', { userId: 11 });
+    for (const id of ['0', 'abc', '2147483648']) {
+      assert.equal((await send(port, `/api/members/${id}/profile`)).status, 400);
+      assert.equal((await write(port, `/api/members/${id}/profile`, 'PATCH', { note: '' })).status, 400);
+    }
+    assert.equal((await send(port, '/api/members/999/profile')).status, 404);
+    const bad = [null, [], {}, { extra: 1 }, { userId: 12 }, { note: null }, { note: 'a'.repeat(4001) },
+      { levels: null }, { levels: Array(8).fill(1) }, { levels: Array(10).fill(1) },
+      { levels: Array(9).fill(-1) }, { levels: Array(9).fill(7) },
+      { levels: Array(9).fill(1.5) }, { levels: Array(9).fill('1') }, { levels: Array(9).fill(false) }];
+    for (const body of bad) assert.equal((await write(port, '/api/members/11/profile', 'PATCH', body)).status, 400, JSON.stringify(body));
+    assert.equal((await write(port, '/api/members/11/profile', 'PATCH', { note: '字'.repeat(4000) })).status, 200);
+    assert.equal((await write(port, '/api/members/11/profile', 'PATCH', { levels: [null, 0, 1, 2, 3, 4, 5, 6, null] })).status, 200);
+  });
+});
+
+test('profile writes recheck membership after a delayed request body is received', async () => {
+  await withServer({}, async port => {
+    await write(port, '/api/hall/members', 'POST', { userId: 11 });
+    const response = new Promise((resolve, reject) => {
+      const req = request({ host: '127.0.0.1', port, path: '/api/members/11/profile', method: 'PATCH',
+        headers: { 'X-Quest-Board': '1', 'Content-Type': 'application/json', Origin: `http://127.0.0.1:${port}` },
+      }, res => {
+        res.resume();
+        res.on('end', () => resolve(res.statusCode));
+      });
+      req.on('error', reject);
+      req.write('{"note":');
+      setTimeout(async () => {
+        try {
+          await write(port, '/api/hall/members/11', 'DELETE');
+          req.end('"must not save"}');
+        } catch (error) {
+          req.destroy();
+          reject(error);
+        }
+      }, 50);
+    });
+    assert.equal(await response, 404);
+    await write(port, '/api/hall/members', 'POST', { userId: 11 });
+    assert.equal((await send(port, '/api/members/11/profile')).json.note, '');
+  });
+});
+
+test('member profile routes preserve same-origin write protections and expose corruption clearly', async () => {
+  await withServer({}, async port => {
+    await write(port, '/api/hall/members', 'POST', { userId: 11 });
+    assert.equal((await send(port, '/api/members/11/profile', { method: 'PATCH', body: { note: 'x' }, headers: { 'Content-Type': 'application/json' } })).status, 403);
+    assert.equal((await send(port, '/api/members/11/profile', { method: 'PATCH', body: { note: 'x' }, headers: { 'Content-Type': 'application/json', 'X-Quest-Board': '1', Origin: 'http://evil.example' } })).status, 403);
+    assert.equal((await send(port, '/api/members', { headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
+    assert.equal((await send(port, '/api/members/11/profile', { headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
+    assert.equal((await send(port, '/api/members/11/profile', { method: 'POST' })).status, 405);
+  });
+  const { MemberProfileStoreError } = await import('../server/member-profiles.mjs');
+  const profiles = { get: async () => { throw new MemberProfileStoreError(); } };
+  const hall = { list: async () => [{ userId: 11, name: 'Member' }] };
+  await withServer({ profiles, hall }, async port => {
+    const response = await send(port, '/api/members/11/profile');
+    assert.equal(response.status, 500);
+    assert.equal(response.json.error.code, 'member_profiles_corrupt');
+  });
 });
 
 test('health, me and config', async () => {
