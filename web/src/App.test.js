@@ -206,10 +206,13 @@ test('members tab keeps the shared header and protects unsaved notes when switch
   const dateNav = screen.getByRole('navigation', { name: '切換日期' });
   const header = screen.getByRole('banner');
   const headerSections = [...header.children].map(element => element.tagName);
-  await userEvent.click(screen.getByRole('tab', { name: '公會成員' }));
-  expect(screen.getByRole('navigation', { name: '切換日期' })).toBe(dateNav);
-  expect([...header.children].map(element => element.tagName)).toEqual(headerSections);
   await userEvent.click(screen.getByRole('button', { name: '前一天' }));
+  await userEvent.click(screen.getByRole('tab', { name: '公會成員' }));
+  expect(header.querySelector('.date-nav')).toBe(dateNav);
+  expect(dateNav.classList.contains('date-nav-hidden')).toBe(true);
+  expect(dateNav.inert).toBe(true);
+  expect(screen.queryByRole('navigation', { name: '切換日期' })).toBeNull();
+  expect([...header.children].map(element => element.tagName)).toEqual(headerSections);
   await userEvent.click(await screen.findByRole('button', { name: '選擇成員甲' }));
   await userEvent.click(await screen.findByRole('button', { name: '編輯個人註記' }));
   await userEvent.type(screen.getByRole('textbox', { name: '個人註記' }), '保留草稿');

@@ -12,7 +12,8 @@
       <button class="tab" role="tab" aria-selected={tab === id} onclick={() => ontab(id)}>{label}</button>
     {/each}
   </div>
-  <nav class="date-nav" aria-label="切換日期">
+  <!-- 隱藏內容但保留佔位，避免切換到不依日期運作的頁籤時頂部移位。 -->
+  <nav class="date-nav" class:date-nav-hidden={tab === 'members'} inert={tab === 'members'} aria-hidden={tab === 'members'} aria-label="切換日期">
     <button class="btn" aria-label="前一天" onclick={() => onchange(addDays(date, -1))}>◀</button>
     <span>{formatDay(date)}</span>
     <button class="btn" aria-label="後一天" onclick={() => onchange(addDays(date, 1))}>▶</button>
