@@ -72,6 +72,7 @@
 - 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱佔位。公會成員不顯示日期及日期切換按鈕，但使用 `visibility: hidden` 保留整列空間，並加 `inert`／`aria-hidden` 避免操作不可見控制項；不要條件刪除或用 `display: none` 造成移位。頁籤專屬操作放在內容區。持續規則記錄在 `web/src/AGENTS.md`。
 - 精細角色修訂（2026-12-02）：使用者確認參考經典《仙境傳說》的約三頭身全身站姿。`portrait.js` 已改為獨立繪製站姿，收窄頭肩、延長雙腿、手臂下垂、柔和大眼與成組髮束，頭飾遮住髮頂；原大廳角色保持坐姿。`node tools/art/portrait-preview.mjs` 可產生涵蓋五種髮型／六種頭飾的十人對照樣本（`art-out/portrait-comparison.png`）；可選第一個參數傳入舊版 portrait module 產生上舊下新的對照。圖像已實際檢視；本次相關 30 項前端測試與正式建置通過。
 - 八方向預覽：`node tools/art/portrait-preview.mjs --directions` 產生十位成員 × 八方向的 `art-out/portrait-directions.png`。2D／3D 比較展示可直接開啟 `docs/demos/avatar-rotation-demos.html`，操作及保留說明見同目錄 README。正式程式不載入 3D 繪製程式或新增 3D 套件。
+- 八方向頭部修正：斜前臉採近側較大、遠側較窄的眼睛及專用臉頰／瀏海，側臉收短鼻尖、修順額頭／下巴並補上耳朵與鬢角，左側對稱處理。帽體繪製前先移除覆蓋範圍的髮型及頭皮輪廓，避免 cap／helmet／wizard／hood 穿髮；鐵盔開口補上額頭底色，避免透明缺口。512 項測試及建置通過，已檢視頭部對照並在實際示例頁面確認四個方向顯示正常。
 - 字型：俐方體11號 Cubic 11（SIL OFL 1.1），設計格線 12px，字級只用 12px／24px。
 
 ## 已驗證（2026-11-16）

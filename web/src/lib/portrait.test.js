@@ -72,3 +72,48 @@ test('front standing figure has hands beside hips and separated legs reaching bo
     expect(row[33]).toBeNull();
   }
 });
+
+test('three-quarter faces use a narrower far eye and mirrored perspective', () => {
+  const look = { ...lookFor(7), hair: 'bald', hat: 'none' };
+  const eyeRuns = direction => {
+    const { pixels, width } = renderPaperDoll(look, direction);
+    const runs = [];
+    let length = 0;
+    for (const value of pixels.slice(24 * width, 25 * width)) {
+      if (value === EYE) length++;
+      else if (length) { runs.push(length); length = 0; }
+    }
+    if (length) runs.push(length);
+    return runs;
+  };
+  const right = eyeRuns(1);
+  const left = eyeRuns(7);
+  expect(right).toHaveLength(2);
+  expect(right[0]).toBeGreaterThan(right[1]);
+  expect(left).toEqual([...right].reverse());
+});
+
+test('profile forehead, nose and chin have a gentle contour instead of a projecting beak', () => {
+  const look = { ...lookFor(7), hair: 'bald', hat: 'none' };
+  const { pixels, width } = renderPaperDoll(look, 2);
+  const rightEdge = y => {
+    const row = [...pixels.slice(y * width, (y + 1) * width)];
+    return row.findLastIndex(Boolean);
+  };
+  expect(rightEdge(28) - rightEdge(20)).toBeLessThanOrEqual(2);
+  expect(rightEdge(35)).toBeLessThan(rightEdge(28));
+});
+
+test('covered hat crowns hide all hairstyles, including scalp and long-hair roots, in every direction', () => {
+  const base = lookFor(7);
+  const hairs = ['bald', 'short', 'long', 'spiky', 'bun'];
+  // Above these brim/opening lines, the visible silhouette belongs to the hat.
+  const crownHeights = { cap: 22, helmet: 24, wizard: 25, hood: 16 };
+  for (const [hat, height] of Object.entries(crownHeights)) {
+    for (let direction = 0; direction < 8; direction++) {
+      const crown = hair => [...renderPaperDoll({ ...base, hair, hat }, direction).pixels.slice(0, height * 64)];
+      const covered = crown('bald');
+      for (const hair of hairs) expect(crown(hair), `${hat}/${hair}/${direction} crown leaks hair`).toEqual(covered);
+    }
+  }
+});

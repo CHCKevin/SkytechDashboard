@@ -130,22 +130,47 @@ export function renderPaperDoll(look, requestedDirection = 0) {
 
   // The head is drawn separately for front, 3/4, profile and back, never flattened/rotated.
   const headShape = side
-    ? [[27, 10], [36, 10], [42, 14], [44, 21], [44, 26], [47, 28], [44, 30], [43, 35], [38, 38], [30, 37], [24, 32], [22, 22], [23, 15]]
+    ? [[27, 10], [35, 10], [40, 13], [43, 19], [43, 25], [45, 28], [43, 30], [43, 33], [40, 36], [36, 38], [30, 36], [25, 32], [22, 24], [22, 18], [24, 13]]
+    : view === 1
+      ? [[25, 10], [34, 9], [40, 12], [44, 17], [45, 24], [43, 30], [40, 34], [36, 38], [30, 38], [24, 35], [20, 30], [18, 23], [19, 17], [22, 13]]
     : [[25, 10], [36, 9], [42, 12], [46, 19], [45, 29], [41, 35], [36, 38], [28, 38], [22, 35], [18, 28], [18, 19], [21, 13]];
   poly(headShape, look.hair === 'bald' ? C.skin0 : C.hair0);
   if (!rear) {
     if (side) {
-      poly([[33, 17], [40, 17], [43, 22], [43, 27], [46, 28], [43, 30], [42, 34], [37, 37], [31, 35], [28, 28], [29, 21]], C.skin0);
-      poly([[34, 18], [40, 19], [42, 23], [42, 27], [44, 28], [42, 29], [40, 34], [36, 35], [31, 30], [31, 23]], C.skin);
-      rect(39, 24, 4, 6, C.white);
-      rect(40, 24, 3, 6, C.iris);
-      rect(41, 25, 2, 4, C.eye);
-      dot(40, 25, C.white);
-      line(38, 23, 42, 23, C.eye);
-      line(39, 21, 42, 21, C.hair0);
-      line(41, 33, 43, 32, C.skin0);
-      poly([[27, 24], [30, 23], [32, 27], [30, 31], [27, 29]], C.skin0);
-      line(29, 25, 30, 28, C.skin1);
+      poly([[32, 17], [39, 17], [42, 21], [42, 26], [44, 28], [42, 30], [42, 33], [39, 35], [36, 37], [31, 34], [28, 29], [28, 23]], C.skin0);
+      poly([[33, 18], [38, 18], [41, 22], [41, 26], [43, 28], [41, 30], [40, 33], [36, 35], [32, 32], [30, 27], [31, 22]], C.skin);
+      line(36, 20, 39, 20, C.skin1);
+      rect(37, 24, 4, 5, C.white);
+      rect(38, 24, 3, 5, C.iris);
+      rect(39, 25, 2, 3, C.eye);
+      dot(38, 24, C.white);
+      line(36, 23, 40, 23, C.eye);
+      line(37, 21, 40, 21, C.hair0);
+      dot(43, 28, C.skin1);
+      line(41, 32, 42, 32, C.skin0);
+      dot(40, 34, C.skin1);
+    } else if (view === 1) {
+      // The near cheek and eye stay broader; the far side turns away behind the nose.
+      poly([[26, 16], [37, 15], [42, 20], [43, 26], [44, 30], [41, 32], [39, 35], [35, 37], [30, 36], [25, 33], [22, 28], [22, 22]], C.skin0);
+      poly([[28, 17], [36, 17], [40, 21], [41, 26], [42, 29], [39, 31], [38, 34], [34, 35], [29, 34], [25, 30], [24, 24]], C.skin);
+      line(26, 22, 28, 19, C.skin1);
+      rect(28, 25, 5, 6, C.white);
+      rect(30, 25, 3, 6, C.iris);
+      rect(31, 26, 2, 4, C.eye);
+      dot(30, 25, C.white);
+      dot(31, 30, C.hair1);
+      line(27, 24, 32, 24, C.eye);
+      line(28, 22, 32, 21, C.hair0);
+      rect(39, 25, 2, 5, C.white);
+      rect(40, 25, 1, 5, C.iris);
+      line(40, 26, 40, 28, C.eye);
+      dot(39, 25, C.white);
+      line(38, 24, 40, 24, C.eye);
+      line(38, 22, 40, 22, C.hair0);
+      line(38, 28, 39, 30, C.skin1);
+      dot(40, 31, C.skin0);
+      line(34, 34, 37, 34, C.skin0);
+      dot(35, 35, C.skin1);
     } else {
       const fx = diagonal ? 3 : 0;
       poly([[25 + fx, 16], [37 + fx, 16], [43, 22], [43, 29], [39, 35], [35, 37], [29 + fx, 37], [23 + fx, 34], [20 + fx, 28], [21 + fx, 21]], C.skin0);
@@ -197,15 +222,22 @@ export function renderPaperDoll(look, requestedDirection = 0) {
         line(36, 32, 35, 35, C.hair0);
       }
     } else if (side) {
-      poly([[23, 27], [22, 19], [24, 14], [28, 11], [36, 11], [41, 14], [44, 20], [43, 24], [40, 19], [37, 21], [35, 18], [33, 25], [31, 27], [30, 31], [27, 29]], C.hair);
-      poly([[25, 18], [29, 13], [35, 13], [38, 15], [31, 16], [27, 21]], C.hair1);
-      line(27, 22, 27, 27, C.hair0);
-      line(34, 16, 32, 21, C.hair0);
+      poly([[23, 27], [22, 19], [24, 14], [28, 11], [35, 11], [40, 14], [43, 19], [42, 22], [39, 19], [37, 21], [35, 18], [33, 23], [31, 25], [29, 28], [27, 30]], C.hair);
+      poly([[25, 18], [29, 13], [34, 13], [38, 15], [32, 16], [28, 21]], C.hair1);
+      line(25, 22, 26, 27, C.hair0);
+      line(34, 16, 32, 20, C.hair0);
       if (long) {
         poly([[23, 24], [28, 26], [29, 37], [27, 49], [23, 51], [21, 46], [21, 32]], C.hair);
         line(23, 30, 24, 45, C.hair1);
         line(26, 32, 26, 46, C.hair0);
       }
+    } else if (view === 1) {
+      poly([[19, 25], [18, 20], [21, 14], [26, 10], [34, 10], [40, 13], [44, 19], [44, 24], [41, 21], [38, 18], [36, 22], [33, 17], [30, 22], [27, 19], [24, 24], [23, 29], [21, 31]], C.hair);
+      poly([[21, 19], [26, 13], [33, 12], [38, 15], [31, 15], [26, 18], [23, 23]], C.hair1);
+      line(25, 17, 23, 22, C.hair0);
+      line(32, 15, 30, 19, C.hair0);
+      line(38, 16, 40, 20, C.hair0);
+      if (long) { line(19, 25, 19, 35, C.hair); line(44, 25, 43, 36, C.hair); }
     } else {
       poly([[19, 24], [18, 19], [21, 14], [26, 10], [35, 10], [41, 13], [45, 20], [44, 26], [41, 22], [38, 18], [36, 23], [33, 17], [30, 23], [28, 18], [24, 23], [23, 20]], C.hair);
       poly([[21, 18], [26, 13], [34, 12], [39, 15], [31, 15], [26, 18], [23, 22]], C.hair1);
@@ -230,6 +262,32 @@ export function renderPaperDoll(look, requestedDirection = 0) {
         line(35, 12, 40, 13, C.accent);
       }
     }
+  }
+
+  // Ears sit in front of the temple hair, below the visible eye line.
+  if (side) {
+    poly([[28, 25], [30, 24], [32, 26], [32, 29], [30, 31], [28, 29]], C.skin0);
+    line(29, 26, 30, 25, C.skin1);
+    line(30, 26, 30, 29, C.skin);
+    dot(31, 28, C.skin0);
+  } else if (view === 1) {
+    poly([[21, 25], [23, 24], [25, 26], [25, 29], [23, 31], [21, 29]], C.skin0);
+    line(22, 26, 23, 25, C.skin1);
+    line(23, 26, 23, 29, C.skin);
+  }
+
+  // A covered crown replaces the underlying silhouette, rather than merely
+  // painting over it: large hair/scalp roots cannot leak around the hat edges.
+  // One extra row keeps the final outline below the covered crown boundary.
+  const coveredCrown = { cap: 22, helmet: 24, wizard: 25, hood: 16 }[hat];
+  if (coveredCrown !== undefined) pixels.fill(0, 0, (coveredCrown + 1) * W);
+  if (hat === 'helmet' && !rear) {
+    // The visor opening exposes a hair-independent forehead, not a transparent
+    // hole left by the crown mask. The helmet drawn next trims its outer edge.
+    poly(side ? [[29, 20], [37, 20], [40, 23], [40, 25], [29, 25]]
+      : view === 1 ? [[27, 22], [40, 22], [41, 25], [26, 25]]
+        : [[24, 22], [39, 22], [40, 25], [23, 25]], C.skin0);
+    line(side ? 31 : 27, 23, 37, 23, C.skin);
   }
 
   if (hat === 'cap') {
