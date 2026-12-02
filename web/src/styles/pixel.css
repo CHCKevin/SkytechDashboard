@@ -207,7 +207,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .portrait-card { text-align: center; }
 .portrait-frame { position: relative; display: grid; place-items: center; width: 100%; min-height: 270px; border: 3px solid var(--wood); box-shadow: inset 0 0 0 4px var(--parchment-dark); background: repeating-linear-gradient(0deg, transparent 0 23px, #6b42260c 23px 24px), var(--paper); }
 .portrait-frame::after { content: ''; position: absolute; width: 120px; height: 12px; bottom: 22px; background: var(--wood-light); opacity: 0.25; border-radius: 50%; }
-.member-portrait { width: 144px; height: 216px; display: block; position: relative; z-index: 1; }
+.member-portrait { width: 128px; height: 192px; display: block; position: relative; z-index: 1; pointer-events: none; }
+.portrait-viewer { min-width: 0; }
+.portrait-viewport { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.portrait-viewport.portrait-dragging { cursor: grabbing; }
+.portrait-controls { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.portrait-controls .btn { min-width: 40px; min-height: 36px; padding: 2px 8px; }
+.portrait-facing { text-align: center; }
+@media (min-width: 1180px) {
+  .portrait-viewport { min-height: 312px; }
+  .member-portrait { width: 192px; height: 288px; }
+}
+@media (pointer: coarse) {
+  .portrait-controls .btn { min-height: 44px; min-width: 44px; }
+}
 .profile-name { font-size: var(--fs-2); font-weight: normal; margin: 12px 0 0; overflow-wrap: anywhere; }
 .ability-card { min-width: 0; }
 .radar-button { display: block; padding: 0 0 8px; border: 2px solid transparent; background: transparent; width: 100%; cursor: pointer; }

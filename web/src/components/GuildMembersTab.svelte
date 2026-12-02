@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import * as api from '../lib/api.js';
   import { spriteFor } from '../lib/sprite.js';
-  import { portraitFor } from '../lib/portrait.js';
+  import MemberPortrait from './MemberPortrait.svelte';
   import PixelArt from './PixelArt.svelte';
   import AbilityRadar from './AbilityRadar.svelte';
   import AbilityDialog from './AbilityDialog.svelte';
@@ -127,7 +127,7 @@
           <div class="member-profile-top">
             <section class="portrait-card" aria-label={`${selected.name}的角色肖像`}>
               <p class="profile-eyebrow">GUILD MEMBER / 成員資料</p>
-              <div class="portrait-frame"><PixelArt art={portraitFor(selectedId)} class="member-portrait" /></div>
+              <MemberPortrait userId={selectedId} name={selected.name} />
               <h3 class="profile-name">{selected.name}</h3>
               <p class="hint">冒險者 #{selectedId}</p>
             </section>

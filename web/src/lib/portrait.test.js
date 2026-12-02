@@ -1,84 +1,134 @@
 import { expect, test } from 'vitest';
-import { portraitFor } from './portrait.js';
+import { portraitFor, DIRECTION_LABELS, normalizeDirection } from './portrait.js';
 import { lookFor } from './sprite.js';
-import { PALETTE, RAMPS } from '../art/style.js';
+import { PALETTE, RAMPS, EYE, OUTLINE } from '../art/style.js';
+import { renderPaperDoll } from '../art/assets/paper-doll.js';
 
-const pixelsFor = id => {
-  const pixels = Array(48 * 72).fill(null);
-  for (const rect of portraitFor(id).rects) for (let x = rect.x; x < rect.x + rect.w; x++) pixels[rect.y * 48 + x] = rect.color;
+const pixelsOf = art => {
+  const pixels = Array(art.width * art.height).fill(null);
+  for (const r of art.rects) for (let x = r.x; x < r.x + r.w; x++) pixels[r.y * art.width + x] = r.color;
   return pixels;
 };
 
-test('standing proportions have a narrower torso, hanging hands and separated full-length legs', () => {
-  // Check silhouettes across identities, independent of skin, clothing and headgear.
-  for (const id of [1, 2, 3, 7, 16, 42, 100]) {
-    const pixels = pixelsFor(id);
-    const row = y => pixels.slice(y * 48, (y + 1) * 48);
-    expect(row(14).filter(Boolean).length).toBeLessThanOrEqual(30);
-    expect(row(36).filter(Boolean).length).toBeLessThanOrEqual(28);
-    // Both legs reach from the hips toward the boots with a visible center gap.
-    for (const y of [52, 55, 58]) {
-      expect(row(y).slice(15, 22).some(Boolean)).toBe(true);
-      expect(row(y).slice(26, 33).some(Boolean)).toBe(true);
-      expect(row(y)[24]).toBeNull();
-    }
-    const skin = RAMPS[`skin${lookFor(id).skin}`].map(index => PALETTE[index]);
-    expect(row(47).slice(9, 16).some(color => skin.includes(color))).toBe(true);
-    expect(row(47).slice(32, 39).some(color => skin.includes(color))).toBe(true);
-    expect(row(68).filter(Boolean).length).toBeGreaterThanOrEqual(12);
-  }
+test('eight named directions wrap and reuse the same identity cache', () => {
+  expect(DIRECTION_LABELS).toEqual(['正面', '右前', '右側', '右後', '背面', '左後', '左側', '左前']);
+  expect(normalizeDirection(-1)).toBe(7);
+  expect(normalizeDirection(9)).toBe(1);
+  expect(normalizeDirection(Infinity)).toBe(0);
+  expect(portraitFor(7)).toBe(portraitFor(7, 8));
+  expect(portraitFor(7, -1)).toBe(portraitFor(7, 7));
 });
 
-test('caps and helmets cover high hair tufts rather than letting them pierce through the crown', () => {
-  for (const id of [10, 11]) {
-    expect(['cap', 'helmet']).toContain(lookFor(id).hat);
-    expect(pixelsFor(id).slice(0, 48 * 3).every(color => color === null)).toBe(true);
-  }
+test('all directions are real distinct 64 by 96 drawings; back views have no eyes', () => {
+  const frames = Array.from({ length: 8 }, (_, direction) => portraitFor(7, direction));
+  expect(new Set(frames.map(frame => JSON.stringify(frame.rects))).size).toBe(8);
+  for (const art of frames) expect([art.width, art.height]).toEqual([64, 96]);
+  expect(frames[0].rects.some(r => r.color === PALETTE[EYE])).toBe(true);
+  for (const direction of [3, 4, 5]) expect(frames[direction].rects.some(r => r.color === PALETTE[EYE])).toBe(false);
 });
 
-test('portraits are stable 48 by 72 pixel artwork preserving original identity colors', () => {
-  for (const id of [1, 2, 3, 7, 16, 42, 100]) {
-    const portrait = portraitFor(id);
+test('member skin, hair, clothes and accent ramps retain original identity in every direction', () => {
+  for (const id of [1, 4, 5, 6, 7, 8, 10, 11, 12, 14, 42]) {
     const look = lookFor(id);
-    expect([portrait.width, portrait.height]).toEqual([48, 72]);
-    expect(portraitFor(id)).toEqual(portrait);
-    expect(portrait.rects.every(rect => PALETTE.includes(rect.color))).toBe(true);
-    expect(portrait.rects.some(rect => rect.color === PALETTE[RAMPS[`cloth${look.cloth}`][1]])).toBe(true);
-    expect(portrait.rects.some(rect => rect.color === PALETTE[RAMPS[`skin${look.skin}`][1]])).toBe(true);
+    const allowed = new Set(PALETTE);
+    for (let direction = 0; direction < 8; direction++) {
+      const art = portraitFor(id, direction);
+      expect(art.rects.every(r => allowed.has(r.color))).toBe(true);
+      for (const slot of ['skin', 'cloth']) expect(art.rects.some(r => r.color === PALETTE[RAMPS[`${slot}${look[slot]}`][1]])).toBe(true);
+      expect(art.rects.every(r => r.x >= 0 && r.y >= 0 && r.x + r.w <= 64 && r.y < 96)).toBe(true);
+    }
+    if (look.hair !== 'bald' && look.hat === 'none') {
+      expect(portraitFor(id).rects.some(r => r.color === PALETTE[RAMPS[`hair${look.hairColor}`][1]])).toBe(true);
+    }
+    expect(portraitFor(id).rects.some(r => r.color === PALETTE[RAMPS[`accent${look.accent}`][1]])).toBe(true);
   }
 });
 
-test('details contain color changes within original three-by-three pixel blocks', () => {
-  const portrait = portraitFor(1);
-  const pixels = Array(48 * 72).fill(null);
-  for (const r of portrait.rects) for (let x = r.x; x < r.x + r.w; x++) pixels[r.y * 48 + x] = r.color;
-  let detailedBlocks = 0;
-  for (let y = 0; y < 72; y += 3) for (let x = 0; x < 48; x += 3) {
-    const colors = new Set();
-    for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) colors.add(pixels[(y + dy) * 48 + x + dx]);
-    if (colors.size > 1) detailedBlocks++;
+test('five hairstyles and six headgear variants render bounded palettes without changing the identity choices', () => {
+  const base = lookFor(7);
+  const hairstyles = ['bald', 'short', 'long', 'spiky', 'bun'];
+  const hats = ['none', 'wizard', 'helmet', 'hood', 'band', 'cap'];
+  const hairFrames = hairstyles.map(hair => renderPaperDoll({ ...base, hair, hat: 'none' }, 0));
+  expect(new Set(hairFrames.map(frame => [...frame.pixels].join(','))).size).toBe(5);
+  const hatFrames = hats.map(hat => renderPaperDoll({ ...base, hat }, 0));
+  expect(new Set(hatFrames.map(frame => [...frame.pixels].join(','))).size).toBe(6);
+  for (const hair of hairstyles) for (const hat of hats) for (let direction = 0; direction < 8; direction++) {
+    const { pixels } = renderPaperDoll({ ...base, hair, hat }, direction);
+    expect(pixels).toHaveLength(64 * 96);
+    expect([...pixels].every(index => index >= 0 && index < PALETTE.length)).toBe(true);
+    expect(pixels.some(Boolean)).toBe(true);
+    expect(pixels.slice(0, 64).every(value => value === 0)).toBe(true);
+    expect(pixels.slice(64 * 95).every(value => value === 0)).toBe(true);
   }
-  expect(detailedBlocks).toBeGreaterThan(35);
 });
 
-test('all original hair and headgear variants produce bounded artwork', () => {
-  const hairs = new Set();
-  const hats = new Set();
-  for (let id = 1; id <= 300; id++) {
-    const look = lookFor(id);
-    if (hairs.has(look.hair) && hats.has(look.hat)) continue;
-    hairs.add(look.hair);
-    hats.add(look.hat);
-    const art = portraitFor(id);
-    expect(art.rects.length).toBeGreaterThan(100);
-    for (const rect of art.rects) {
-      expect(rect.x).toBeGreaterThanOrEqual(0);
-      expect(rect.x + rect.w).toBeLessThanOrEqual(48);
-      expect(rect.y).toBeGreaterThanOrEqual(0);
-      expect(rect.y).toBeLessThan(72);
-      expect(PALETTE).toContain(rect.color);
+test('front standing figure has hands beside hips and separated legs reaching boots', () => {
+  const art = portraitFor(7);
+  const pixels = pixelsOf(art);
+  for (const y of [70, 74, 78]) {
+    const row = pixels.slice(y * 64, (y + 1) * 64);
+    expect(row.slice(23, 31).some(Boolean)).toBe(true);
+    expect(row.slice(35, 44).some(Boolean)).toBe(true);
+    expect(row[33]).toBeNull();
+  }
+});
+
+test('three-quarter faces use a narrower far eye and mirrored perspective', () => {
+  const look = { ...lookFor(7), hair: 'bald', hat: 'none' };
+  const eyeRuns = direction => {
+    const { pixels, width } = renderPaperDoll(look, direction);
+    const runs = [];
+    let length = 0;
+    for (const value of pixels.slice(24 * width, 25 * width)) {
+      if (value === EYE) length++;
+      else if (length) { runs.push(length); length = 0; }
+    }
+    if (length) runs.push(length);
+    return runs;
+  };
+  const right = eyeRuns(1);
+  const left = eyeRuns(7);
+  expect(right).toHaveLength(2);
+  expect(right[0]).toBeGreaterThan(right[1]);
+  expect(left).toEqual([...right].reverse());
+});
+
+test('profile forehead, nose and chin have a gentle contour instead of a projecting beak', () => {
+  const look = { ...lookFor(7), hair: 'bald', hat: 'none' };
+  const { pixels, width } = renderPaperDoll(look, 2);
+  const rightEdge = y => {
+    const row = [...pixels.slice(y * width, (y + 1) * width)];
+    return row.findLastIndex(Boolean);
+  };
+  expect(rightEdge(28) - rightEdge(20)).toBeLessThanOrEqual(2);
+  expect(rightEdge(35)).toBeLessThan(rightEdge(28));
+});
+
+test('covered hat crowns hide all hairstyles, including scalp and long-hair roots, in every direction', () => {
+  const base = lookFor(7);
+  const hairs = ['bald', 'short', 'long', 'spiky', 'bun'];
+  // Above these brim/opening lines, the visible silhouette belongs to the hat.
+  const crownHeights = { cap: 22, helmet: 24, wizard: 25, hood: 16 };
+  for (const [hat, height] of Object.entries(crownHeights)) {
+    for (let direction = 0; direction < 8; direction++) {
+      const crown = hair => [...renderPaperDoll({ ...base, hair, hat }, direction).pixels.slice(0, height * 64)];
+      const covered = crown('bald');
+      for (const hair of hairs) expect(crown(hair), `${hat}/${hair}/${direction} crown leaks hair`).toEqual(covered);
     }
   }
-  expect([...hairs].sort()).toEqual(['bald', 'bun', 'long', 'short', 'spiky']);
-  expect([...hats].sort()).toEqual(['band', 'cap', 'helmet', 'hood', 'none', 'wizard']);
+});
+
+test('shoulder fabric joins the torso without empty notches or internal outline seams', () => {
+  const look = { ...lookFor(7), hair: 'bald', hat: 'none' };
+  for (const direction of [0, 1, 2, 4, 6, 7]) {
+    const { pixels, width } = renderPaperDoll(look, direction);
+    const row = [...pixels.slice(41 * width, 42 * width)];
+    // Ignore the exterior staircase outline, which may be wider beside a pack.
+    const filled = value => value !== 0 && value !== OUTLINE;
+    const left = row.findIndex(filled);
+    const right = row.findLastIndex(filled);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeGreaterThan(left);
+    expect(row.slice(left, right + 1).every(filled), `direction ${direction} has a detached shoulder`).toBe(true);
+  }
 });
