@@ -431,3 +431,17 @@
 - `TopBar` 以 `.date-nav-hidden { visibility: hidden; }` 隱藏日期內容，DOM 與 flex 佔位維持不變，另加 `inert`／`aria-hidden` 排除鍵盤與輔助工具操作。
 - 同步修訂 `web/src/AGENTS.md`、設計與交接規則，供未來頁籤沿用。App 測試涵蓋原日期列節點仍在、隱藏且不可操作、區塊順序維持、返回任務欄後日期控制恢復。
 - 驗證：App 19 項通過，正式建置成功。jsdom 不會將 Svelte 設定的 inert 屬性反映成 HTML attribute，因此測試直接驗證 `dateNav.inert` 與可及性樹隱藏行為。
+
+## 公會成員 2D 紙娃娃（2026-12-02）
+
+- 使用者比較 2D／3D 互動展示後選定 2D，要求先保留 3D 做法。初版公會成員已由 PR #7 合併到 develop；本次在 `feature/member-paper-doll` 實作。
+- [x] 角色改成 64×96 八方向：依成員既有 `lookIndices` 保留五種髮型、六種頭飾及膚色／髮色／服裝／配件色；專用正面、斜前、側面、斜後、背面，依方向遮擋，背面無眼睛。
+- [x] `MemberPortrait.svelte` 封裝左右拖曳、pointer capture／cancel、左轉／右轉／回正面按鈕與目前朝向。切換成員回正面，旋轉不呼叫寫入 API，也不改動未儲存的能力或註記。
+- [x] `portraitFor(userId, direction=0)` 以成員與方向快取 PixelArt；純像素繪製放在 `art/assets/paper-doll.js`。`node tools/art/portrait-preview.mjs --directions` 產生十位成員 × 八方向樣本，已檢視。
+- [x] 3D 做法保留為 `docs/demos/model-renderer.js`，完整可操作比較匯出到 `docs/demos/avatar-rotation-demos.html`；正式前端不載入 3D 程式，亦無新增套件。
+- [x] 測試先確認缺少方向與互動行為會失敗，再實作。繪圖測試涵蓋 240 髮型／頭飾／方向組合；相關前端 34 項通過，最後完整測試後端 148、前端 361，共 509 項全過，正式建置與 diff 檢查通過。
+- [x] 規格審查與程式碼審查均通過，無剩餘重要問題。
+- [x] 獨立示例服務：4201 埠號、暫存資料目錄；以真實 Chrome 測試桌面框外拖曳捕捉、旋轉按鈕、切換成員重設、註記與能力儲存後重載、未儲存切換保護，及 390px 頁面與真實觸控事件。沒有水平溢出、runtime 或 CSP 主控台錯誤。
+- [x] 保留的比較 HTML 在封鎖 HTTP／HTTPS 資源時仍可切到 3D、改角度並產生不同畫面，確認做法實際保留。正式資料與使用者原本服務未改動。
+
+截圖：`art-out/paper-doll-desktop.png`、`paper-doll-mobile.png`、`paper-doll-retained-3d.png`（忽略的驗證產物）。尚未推送、開 PR 或合併。

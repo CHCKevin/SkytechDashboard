@@ -21,6 +21,12 @@ test('roster stays visible after selection; selection is explicit and profiles d
   expect(await screen.findByRole('button', { name: /編輯能力評估/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: '選擇成員乙' })).toBeTruthy();
   expect(api.getMemberProfile).toHaveBeenCalledWith(1);
+  await userEvent.click(screen.getByRole('button', { name: '向右旋轉角色' }));
+  expect(screen.getByRole('status', { name: '角色朝向' }).textContent).toBe('右前');
+  expect(api.updateMemberProfile).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: '選擇成員乙' }));
+  await vi.waitFor(() => expect(api.getMemberProfile).toHaveBeenLastCalledWith(2));
+  expect((await screen.findByRole('status', { name: '角色朝向' })).textContent).toBe('正面');
 });
 
 test('late profile responses never replace the newly selected member', async () => {

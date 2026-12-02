@@ -1,0 +1,3356 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Avatar Rotation Demos</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+
+</head>
+<body>
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Avatar Rotation Demos" data-srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;Avatar Rotation Demos&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;,
+    Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;,
+    &quot;Segoe UI Symbol&quot;;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget &gt; :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--foreground)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--foreground));
+  background: light-dark(var(--foreground), var(--popover));
+  box-shadow: 0 8px 18px rgb(15 23 42 / 20%);
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size=&quot;compact&quot;; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled=&quot;true&quot;]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(&gt; .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel &gt; [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel &gt; [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker &gt; summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-picker &gt; summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls &gt; button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker &gt; summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls &gt; button &gt; svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls &gt; button::before,
+.viz-carousel-picker &gt; summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: &quot;&quot;;
+  pointer-events: none;
+}
+
+.viz-carousel-controls &gt; button:hover::before,
+.viz-carousel-picker &gt; summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker &gt; summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker &gt; summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options &gt; button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options &gt; [aria-current=&quot;true&quot;],
+.viz-carousel-options &gt; button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled=&quot;true&quot;] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type=&quot;file&quot;],
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;],
+  [type=&quot;color&quot;]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid=&quot;true&quot;] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: &quot;&quot;;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;radio&quot;]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;radio&quot;]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed=&quot;true&quot;],
+  [aria-selected=&quot;true&quot;],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host&#x27;s proportional text-sm scale at every text preference. */
+  .tooltip,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(&gt; .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker &gt; summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type=&quot;file&quot;],
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;week&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;color&quot;]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type=&quot;file&quot;]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type=&quot;color&quot;] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;week&quot;]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: &quot;&quot;;
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
+&lt;script&gt;(() =&gt; {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    &quot;codex-visualization-widget-state&quot;,
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
+  initialStateElement?.remove();
+  /** @type {Record&lt;string, unknown&gt; | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
+  let nextStateRequestId = 0;
+  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =&gt;
+    Object.assign(
+      new Error(&quot;The host could not persist the widget state update&quot;),
+      {
+        code: -32000,
+        data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) =&gt; {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) =&gt; {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  const openExternal = ({ href }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;open-external&quot;, { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;follow-up&quot;, { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
+   * @returns {Promise&lt;void&gt;}
+   */
+  const setWidgetState = async (next) =&gt; {
+    const nextState = typeof next === &quot;function&quot; ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== &quot;object&quot; ||
+      isArray(nextState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) =&gt; {
+        if (
+          typeof value === &quot;undefined&quot; ||
+          typeof value === &quot;function&quot; ||
+          typeof value === &quot;symbol&quot; ||
+          (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ) {
+          throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== &quot;object&quot; ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length &gt; 16 * 1024) {
+      throw new TypeError(
+        &quot;Widget state must be a JSON object of at most 16 KiB&quot;,
+      );
+    }
+    if (
+      hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+        ))
+    ) {
+      throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
+    }
+    if (storedState.imageIds?.length &gt; 0) {
+      throw Object.assign(
+        new TypeError(&quot;Visualization state does not support image attachments&quot;),
+        { code: -32602, data: { code: &quot;images_unsupported&quot; } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === &quot;none&quot;) {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) =&gt; {
+      const timeout = globalThis.setTimeout(() =&gt; {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+    });
+  };
+  const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
+  const connectorGlobals = {};
+  if (mockElement != null) {
+    const values = new Map(Object.entries(parse(mockElement.textContent)));
+    mockElement.remove();
+    connectorGlobals.visualizationData = {
+      updates: Array.from(values, ([name, value]) =&gt; ({
+        name,
+        revision: 1,
+        state: &quot;ready&quot;,
+        value: { type: &quot;json&quot;, value },
+      })),
+    };
+    connectorGlobals.visualization = {
+      /** @param {string} name @param {(value: unknown) =&gt; void} callback */
+      onData(name, callback) {
+        if (typeof callback !== &quot;function&quot;) {
+          throw new TypeError(&quot;onData requires a callback&quot;);
+        }
+        try {
+          callback(values.get(name));
+        } catch (error) {
+          // oxlint-disable-next-line no-console -- Keep authored callback failures local.
+          console.error(&quot;Live visualization data callback failed&quot;, error);
+        }
+        // A static preview delivers the current fixture once per subscription.
+        return () =&gt; {};
+      },
+    };
+  }
+  const syncTheme = () =&gt; {
+    const theme = mediaQuery.matches ? &quot;dark&quot; : &quot;light&quot;;
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      ...connectorGlobals,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: &quot;none&quot;,
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () =&gt; {
+    postToHost(&quot;height&quot;, {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    &quot;message&quot;,
+    (event) =&gt; {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== &quot;object&quot; ||
+        data?.type !== &quot;codex-visualization-initialize&quot; ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          &quot;message&quot;,
+          (event) =&gt; {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === &quot;object&quot; &amp;&amp; data?.type === &quot;measure&quot;) {
+              sendHeight();
+            } else if (
+              typeof data === &quot;object&quot; &amp;&amp;
+              data?.type === &quot;widget-state-result&quot;
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== &quot;number&quot;) {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener(&quot;change&quot;, syncTheme);
+  globalThis.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest(&quot;a[href]&quot;);
+    const href = link?.getAttribute(&quot;href&quot;);
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith(&quot;#&quot;)) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost(&quot;scroll-to&quot;, {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+&lt;/script&gt;
+&lt;div id=&quot;guild-avatar-comparison&quot;&gt;
+  &lt;div class=&quot;demo-switcher&quot; role=&quot;group&quot; aria-label=&quot;切換紙娃娃方案&quot;&gt;
+    &lt;button type=&quot;button&quot; data-show=&quot;sprite&quot; aria-pressed=&quot;true&quot; aria-controls=&quot;avatar-sprite-panel&quot;&gt;2D 八方向&lt;/button&gt;
+    &lt;button type=&quot;button&quot; data-show=&quot;model&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;avatar-model-panel&quot;&gt;3D 連續旋轉&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;viz-dotted-background&quot; aria-label=&quot;紙娃娃旋轉方案&quot;&gt;
+    &lt;section id=&quot;avatar-sprite-panel&quot; data-demo-panel=&quot;sprite&quot; aria-label=&quot;2D 八方向紙娃娃展示&quot;&gt;
+      &lt;div class=&quot;avatar-demo&quot; data-demo=&quot;sprite&quot;&gt;
+        &lt;header class=&quot;demo-heading&quot;&gt;&lt;h2&gt;2D 點陣紙娃娃&lt;/h2&gt;&lt;span class=&quot;demo-method&quot;&gt;8 個方向&lt;/span&gt;&lt;/header&gt;
+        &lt;div class=&quot;avatar-stage&quot; role=&quot;group&quot; aria-label=&quot;左右拖曳旋轉 2D 角色&quot;&gt;
+          &lt;div class=&quot;avatar-platform&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+          &lt;canvas class=&quot;avatar-canvas&quot; width=&quot;64&quot; height=&quot;96&quot; role=&quot;img&quot; aria-label=&quot;2D 角色，正面&quot;&gt;八方向角色預覽&lt;/canvas&gt;
+          &lt;span class=&quot;drag-cue&quot;&gt;&lt;i data-lucide=&quot;move-horizontal&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; 左右拖曳&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;angle-control&quot;&gt;&lt;label for=&quot;sprite-angle&quot;&gt;朝向 &lt;output class=&quot;angle-readout&quot; for=&quot;sprite-angle&quot;&gt;正面 · 0°&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;sprite-angle&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;315&quot; step=&quot;45&quot; value=&quot;0&quot; aria-label=&quot;2D 角色朝向&quot; /&gt;&lt;/div&gt;
+        &lt;div class=&quot;equipment-controls&quot;&gt;
+          &lt;label&gt;髮型&lt;select name=&quot;hair&quot;&gt;&lt;option value=&quot;short&quot;&gt;短髮&lt;/option&gt;&lt;option value=&quot;long&quot;&gt;長髮&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+          &lt;label&gt;頭飾&lt;select name=&quot;hat&quot;&gt;&lt;option value=&quot;none&quot;&gt;無頭飾&lt;/option&gt;&lt;option value=&quot;cap&quot;&gt;冒險帽&lt;/option&gt;&lt;option value=&quot;wizard&quot;&gt;法師帽&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+          &lt;label&gt;服裝&lt;select name=&quot;outfit&quot;&gt;&lt;option value=&quot;blue&quot;&gt;靛藍&lt;/option&gt;&lt;option value=&quot;green&quot;&gt;森林綠&lt;/option&gt;&lt;option value=&quot;red&quot;&gt;酒紅&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;demo-selection&quot; aria-live=&quot;polite&quot;&gt;短髮 · 無頭飾 · 靛藍&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section id=&quot;avatar-model-panel&quot; data-demo-panel=&quot;model&quot; aria-label=&quot;3D 紙娃娃展示&quot; hidden&gt;
+      &lt;div class=&quot;avatar-demo&quot; data-demo=&quot;model&quot;&gt;
+        &lt;header class=&quot;demo-heading&quot;&gt;&lt;h2&gt;3D 像素風紙娃娃&lt;/h2&gt;&lt;span class=&quot;demo-method&quot;&gt;連續 360°&lt;/span&gt;&lt;/header&gt;
+        &lt;div class=&quot;avatar-stage&quot; role=&quot;group&quot; aria-label=&quot;左右拖曳旋轉 3D 角色&quot;&gt;
+          &lt;div class=&quot;avatar-platform&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+          &lt;canvas class=&quot;avatar-canvas&quot; width=&quot;128&quot; height=&quot;176&quot; role=&quot;img&quot; aria-label=&quot;3D 角色，正面&quot;&gt;可連續旋轉的 3D 角色預覽&lt;/canvas&gt;
+          &lt;span class=&quot;drag-cue&quot;&gt;&lt;i data-lucide=&quot;move-horizontal&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; 左右拖曳&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;angle-control&quot;&gt;&lt;label for=&quot;model-angle&quot;&gt;朝向 &lt;output class=&quot;angle-readout&quot; for=&quot;model-angle&quot;&gt;正面 · 0°&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;model-angle&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;359&quot; step=&quot;1&quot; value=&quot;0&quot; aria-label=&quot;3D 角色朝向&quot; /&gt;&lt;/div&gt;
+        &lt;div class=&quot;equipment-controls&quot;&gt;
+          &lt;label&gt;髮型&lt;select name=&quot;hair&quot;&gt;&lt;option value=&quot;short&quot;&gt;短髮&lt;/option&gt;&lt;option value=&quot;long&quot;&gt;長髮&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+          &lt;label&gt;頭飾&lt;select name=&quot;hat&quot;&gt;&lt;option value=&quot;none&quot;&gt;無頭飾&lt;/option&gt;&lt;option value=&quot;cap&quot;&gt;冒險帽&lt;/option&gt;&lt;option value=&quot;wizard&quot;&gt;法師帽&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+          &lt;label&gt;服裝&lt;select name=&quot;outfit&quot;&gt;&lt;option value=&quot;blue&quot;&gt;靛藍&lt;/option&gt;&lt;option value=&quot;green&quot;&gt;森林綠&lt;/option&gt;&lt;option value=&quot;red&quot;&gt;酒紅&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;demo-selection&quot; aria-live=&quot;polite&quot;&gt;短髮 · 無頭飾 · 靛藍&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;style&gt;
+  #guild-avatar-comparison .demo-switcher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 620px; margin: 0 auto 12px; }
+  #guild-avatar-comparison .demo-switcher button { min-height: 44px; padding: 8px 10px; border: 2px solid #38271c; border-radius: 0; background: #f1e2b8; color: #38271c; font: 500 14px/1.5 &quot;Microsoft JhengHei&quot;, system-ui, sans-serif; }
+  #guild-avatar-comparison .demo-switcher button[aria-pressed=&quot;true&quot;] { background: #6b4226; color: #fff7df; }
+  #guild-avatar-comparison .avatar-demo {
+    --demo-ink: #38271c;
+    --demo-paper: #f1e2b8;
+    --demo-paper-light: #fff7df;
+    --demo-gold: #b38d4c;
+    --demo-wood: #6b4226;
+    --demo-stage: #ead6a8;
+    color: var(--demo-ink);
+    background: var(--demo-paper);
+    border: 3px solid var(--demo-ink);
+    box-shadow: 4px 4px 0 var(--demo-wood);
+    padding: 18px;
+    max-width: 620px;
+    margin: 0 auto;
+    font-family: &quot;Microsoft JhengHei&quot;, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  #guild-avatar-comparison .avatar-demo * { box-sizing: border-box; }
+  #guild-avatar-comparison .demo-heading { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--demo-gold); padding-bottom: 12px; }
+  #guild-avatar-comparison .demo-heading h2 { font: 500 18px/1.5 &quot;Microsoft JhengHei&quot;, system-ui, sans-serif; margin: 0; }
+  #guild-avatar-comparison .demo-method { color: var(--demo-wood); font-size: 12px; }
+  #guild-avatar-comparison .avatar-stage { position: relative; height: 360px; margin: 12px 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, var(--demo-paper-light), var(--demo-stage)); overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  #guild-avatar-comparison .avatar-stage.is-dragging { cursor: grabbing; }
+  #guild-avatar-comparison .avatar-platform { position: absolute; width: 154px; height: 35px; bottom: 25px; border-radius: 50%; background: #6b422622; box-shadow: inset 0 -3px 0 #6b422625; }
+  #guild-avatar-comparison .avatar-canvas { display: block; width: 192px; height: 288px; image-rendering: pixelated; z-index: 1; pointer-events: none; }
+  #guild-avatar-comparison [data-demo=&quot;model&quot;] .avatar-canvas { width: 256px; height: 352px; }
+  #guild-avatar-comparison .drag-cue { position: absolute; display: flex; gap: 6px; align-items: center; bottom: 6px; right: 10px; color: var(--demo-wood); font-size: 12px; }
+  #guild-avatar-comparison .drag-cue svg { width: 16px; height: 16px; }
+  #guild-avatar-comparison .angle-control { display: grid; gap: 5px; }
+  #guild-avatar-comparison .angle-control label { display: flex; justify-content: space-between; gap: 12px; }
+  #guild-avatar-comparison .angle-readout { font-variant-numeric: tabular-nums; color: var(--demo-wood); }
+  #guild-avatar-comparison input[type=&quot;range&quot;] { display: block; width: 100%; min-height: 30px; margin: 0; accent-color: var(--demo-wood); }
+  #guild-avatar-comparison .equipment-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  #guild-avatar-comparison .equipment-controls label { display: grid; gap: 4px; min-width: 0; }
+  #guild-avatar-comparison select { width: 100%; min-width: 0; padding: 6px; font: inherit; color: var(--demo-ink); border: 2px solid var(--demo-gold); background: var(--demo-paper-light); border-radius: 0; }
+  #guild-avatar-comparison .demo-selection { margin: 12px 0 0; color: var(--demo-wood); font-size: 12px; }
+  @media (max-width: 420px) {
+    #guild-avatar-comparison .avatar-demo { padding: 12px; }
+    #guild-avatar-comparison .equipment-controls { gap: 6px; }
+    #guild-avatar-comparison select { padding: 6px 2px; font-size: 14px; }
+  }
+  @media (pointer: coarse) {
+    #guild-avatar-comparison input[type=&quot;range&quot;], #guild-avatar-comparison select { min-height: 44px; }
+    #guild-avatar-comparison select { font-size: 16px; }
+  }
+&lt;/style&gt;
+&lt;script&gt;
+(() =&gt; {
+  // Original eight-direction pixel paper doll. No imported game assets or dependencies.
+function drawSpriteDemo(canvas, angleDegrees, options = {}) {
+  const W = 64, H = 96;
+  const direction = ((Math.round((Number(angleDegrees) || 0) / 45) % 8) + 8) % 8;
+  const mirror = direction &gt; 4;
+  const view = mirror ? 8 - direction : direction;
+  const front = view === 0, diagonal = view === 1 || view === 3;
+  const back = view === 4, rear = view &gt;= 3, side = view === 2;
+  const long = options.hair === &#x27;long&#x27;;
+  const hat = [&#x27;cap&#x27;, &#x27;wizard&#x27;].includes(options.hat) ? options.hat : &#x27;none&#x27;;
+  const clothes = {
+    blue: [&#x27;#304a71&#x27;, &#x27;#547db1&#x27;, &#x27;#92b5d0&#x27;],
+    green: [&#x27;#345747&#x27;, &#x27;#54886a&#x27;, &#x27;#9cbb86&#x27;],
+    red: [&#x27;#743841&#x27;, &#x27;#b65d65&#x27;, &#x27;#dd9690&#x27;]
+  }[options.outfit] || [&#x27;#304a71&#x27;, &#x27;#547db1&#x27;, &#x27;#92b5d0&#x27;];
+  const P = [null, &#x27;#30202a&#x27;, &#x27;#72432d&#x27;, &#x27;#a96943&#x27;, &#x27;#e6ac78&#x27;, &#x27;#f4cf9a&#x27;, &#x27;#ffdfb2&#x27;, &#x27;#4a3029&#x27;, &#x27;#774b32&#x27;, &#x27;#a97346&#x27;, &#x27;#d5a367&#x27;, ...clothes, &#x27;#343444&#x27;, &#x27;#555166&#x27;, &#x27;#746a75&#x27;, &#x27;#473126&#x27;, &#x27;#79503a&#x27;, &#x27;#b98b5b&#x27;, &#x27;#ece0b9&#x27;, &#x27;#bfb28f&#x27;, &#x27;#a34346&#x27;, &#x27;#d57864&#x27;, &#x27;#fff2cd&#x27;, &#x27;#273044&#x27;, &#x27;#644530&#x27;, &#x27;#b2a2b8&#x27;];
+  const C = { ink: 1, skin0: 3, skin: 4, skin1: 5, glow: 6, hair0: 7, hair: 8, hair1: 9, hair2: 10, cloth0: 11, cloth: 12, cloth1: 13, pants0: 14, pants: 15, pants1: 16, boot0: 17, boot: 18, boot1: 19, paper: 20, paper0: 21, accent0: 22, accent: 23, white: 24, eye: 25, iris: 26, metal: 27 };
+  const pixels = new Uint8Array(W * H);
+  const dot = (x, y, color) =&gt; { x = Math.round(x); y = Math.round(y); if (mirror) x = W - 1 - x; if (x &gt;= 0 &amp;&amp; x &lt; W &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; H) pixels[y * W + x] = color; };
+  const line = (x0, y0, x1, y1, color) =&gt; {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i &lt;= n; i++) { const t = n ? i / n : 0; dot(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, color); }
+  };
+  const rect = (x, y, w, h, color) =&gt; { for (let yy = y; yy &lt; y + h; yy++) for (let xx = x; xx &lt; x + w; xx++) dot(xx, yy, color); };
+  const poly = (points, color) =&gt; {
+    const y0 = Math.ceil(Math.min(...points.map(p =&gt; p[1]))), y1 = Math.floor(Math.max(...points.map(p =&gt; p[1])));
+    for (let y = y0; y &lt;= y1; y++) {
+      const crossings = [];
+      for (let i = 0; i &lt; points.length; i++) {
+        const [ax, ay] = points[i], [bx, by] = points[(i + 1) % points.length];
+        if ((ay &lt;= y &amp;&amp; by &gt; y) || (by &lt;= y &amp;&amp; ay &gt; y)) crossings.push(ax + (y - ay) * (bx - ax) / (by - ay));
+      }
+      crossings.sort((a, b) =&gt; a - b);
+      for (let i = 0; i + 1 &lt; crossings.length; i += 2) line(Math.ceil(crossings[i]), y, Math.floor(crossings[i + 1]), y, color);
+    }
+    points.forEach((p, i) =&gt; line(...p, ...points[(i + 1) % points.length], color));
+  };
+  const hairFall = () =&gt; {
+    if (!long) return;
+    poly([[20, 21], [42, 21], [45, 35], [44, 48], [40, 53], [37, 44], [26, 44], [22, 53], [18, 48], [18, 34]], C.hair0);
+    line(21, 31, 20, 47, C.hair);
+    line(23, 32, 23, 48, C.hair1);
+    line(41, 32, 42, 47, C.hair);
+  };
+  const arm = (x, far = false) =&gt; {
+    const shift = far ? 1 : 0;
+    poly([[x + 1, 41], [x + 5, 42], [x + 6, 51], [x + 4, 54], [x, 53], [x - 1, 47]], far ? C.cloth0 : C.cloth);
+    line(x, 44, x, 50, far ? C.cloth : C.cloth1);
+    line(x, 53, x + 4, 54, C.paper0);
+    poly([[x, 54], [x + 4, 54], [x + 4 + shift, 61], [x + 2, 65], [x - 1, 63], [x - 1, 59]], C.skin0);
+    line(x + 1, 55, x + 1, 61, C.skin);
+    rect(x, 60, 3, 4, far ? C.skin : C.skin1);
+    dot(x + 2, 63, C.skin0);
+  };
+  const leg = (x, narrow = false, far = false) =&gt; {
+    const width = narrow ? 5 : 7;
+    poly([[x, 61], [x + width, 61], [x + width - 1, 77], [x + width - 2, 84], [x - 1, 84], [x - 1, 75]], C.pants0);
+    rect(x + 1, 65, Math.max(2, width - 3), 11, far ? C.pants : C.pants1);
+    line(x + 1, 73, x + width - 2, 74, C.pants);
+    poly([[x - 1, 80], [x + width - 2, 80], [x + width - 1, 86], [x + width + (side ? 3 : 0), 88], [x + width + (side ? 3 : 0), 90], [x - 3, 90], [x - 3, 87]], C.boot0);
+    rect(x, 81, width - 2, 3, C.boot);
+    line(x - 1, 87, x + width - 1, 87, C.boot);
+    rect(x + 1, 82, 2, 1, C.boot1);
+  };
+
+  // Direction-specific body widths, stance, shoulders, and depth ordering.
+  if (!rear) hairFall();
+  if (side) {
+    leg(26, true, true);
+    arm(24, true);
+    // A small leather pack makes the profile&#x27;s back side unambiguous.
+    poly([[21, 42], [26, 41], [28, 47], [26, 59], [20, 58], [19, 47]], C.boot0);
+    rect(21, 46, 4, 9, C.boot);
+    line(21, 47, 24, 47, C.boot1);
+    leg(33, true);
+    poly([[29, 38], [36, 39], [40, 44], [38, 54], [40, 62], [27, 64], [26, 58], [28, 47]], C.cloth0);
+    poly([[31, 41], [36, 42], [37, 47], [35, 56], [38, 60], [29, 61], [29, 48]], C.cloth);
+    line(35, 45, 36, 52, C.cloth1);
+    line(27, 60, 39, 60, C.boot0);
+    rect(36, 59, 3, 3, C.boot1);
+    arm(34);
+  } else {
+    const dx = diagonal ? 2 : 0;
+    leg(24 + dx, diagonal, diagonal &amp;&amp; rear);
+    leg(36, diagonal);
+    if (diagonal) arm(rear ? 20 : 23, true);
+    if (!diagonal) { arm(18); arm(42); }
+    poly([[26 + dx, 38], [37, 38], [42, 43], [40, 53], [42, 62], [37, 65], [24 + dx, 64], [22 + dx, 59], [24 + dx, 49], [22 + dx, 43]], C.cloth0);
+    poly([[27 + dx, 41], [36, 41], [39, 44], [37, 54], [40, 61], [34, 63], [25 + dx, 61], [27 + dx, 53], [25 + dx, 44]], C.cloth);
+    line(27 + dx, 44, 26 + dx, 53, C.cloth1);
+    line(26 + dx, 58, 29 + dx, 57, C.cloth1);
+    line(36, 54, 38, 58, C.cloth0);
+    if (rear) {
+      line(31 + dx, 43, 32 + dx, 59, C.cloth0);
+      line(26 + dx, 43, 27 + dx, 54, C.boot0);
+      line(37, 43, 37, 55, C.boot0);
+      // Backpack overlaps the jacket when the character faces away.
+      poly([[27 + dx, 44], [36, 43], [39, 48], [38, 58], [28 + dx, 59], [26 + dx, 54]], C.boot0);
+      poly([[29 + dx, 46], [35, 45], [37, 49], [36, 56], [29 + dx, 57]], C.boot);
+      line(29 + dx, 50, 36, 49, C.boot1);
+      rect(32 + dx, 50, 2, 3, C.metal);
+    } else {
+      rect(29 + dx, 35, 7, 7, C.skin0);
+      rect(30 + dx, 36, 4, 5, C.skin);
+      poly([[28 + dx, 39], [32 + dx, 42], [30 + dx, 46], [26 + dx, 42]], C.paper);
+      poly([[36, 39], [32 + dx, 42], [34 + dx, 46], [39, 42]], C.paper0);
+      line(32 + dx, 46, 32 + dx, 58, C.cloth0);
+      dot(33 + dx, 49, C.metal);
+      dot(33 + dx, 54, C.metal);
+    }
+    line(23 + dx, 60, 41, 60, C.boot0);
+    if (!rear) { rect(31 + dx, 59, 5, 3, C.accent0); rect(32 + dx, 60, 3, 1, C.accent); }
+    if (diagonal) arm(rear ? 39 : 41);
+  }
+  if (rear) hairFall();
+
+  // The head is drawn separately for front, 3/4, profile and back, never flattened/rotated.
+  const headShape = side
+    ? [[27, 10], [36, 10], [42, 14], [44, 21], [44, 26], [47, 28], [44, 30], [43, 35], [38, 38], [30, 37], [24, 32], [22, 22], [23, 15]]
+    : [[25, 10], [36, 9], [42, 12], [46, 19], [45, 29], [41, 35], [36, 38], [28, 38], [22, 35], [18, 28], [18, 19], [21, 13]];
+  poly(headShape, C.hair0);
+  if (!rear) {
+    if (side) {
+      poly([[33, 17], [40, 17], [43, 22], [43, 27], [46, 28], [43, 30], [42, 34], [37, 37], [31, 35], [28, 28], [29, 21]], C.skin0);
+      poly([[34, 18], [40, 19], [42, 23], [42, 27], [44, 28], [42, 29], [40, 34], [36, 35], [31, 30], [31, 23]], C.skin);
+      rect(39, 24, 4, 6, C.white);
+      rect(40, 24, 3, 6, C.iris);
+      rect(41, 25, 2, 4, C.eye);
+      dot(40, 25, C.white);
+      line(38, 23, 42, 23, C.eye);
+      line(39, 21, 42, 21, C.hair0);
+      line(41, 33, 43, 32, C.skin0);
+      poly([[27, 24], [30, 23], [32, 27], [30, 31], [27, 29]], C.skin0);
+      line(29, 25, 30, 28, C.skin1);
+    } else {
+      const fx = diagonal ? 3 : 0;
+      poly([[25 + fx, 16], [37 + fx, 16], [43, 22], [43, 29], [39, 35], [35, 37], [29 + fx, 37], [23 + fx, 34], [20 + fx, 28], [21 + fx, 21]], C.skin0);
+      poly([[26 + fx, 17], [36 + fx, 17], [41, 22], [41, 29], [37, 34], [30 + fx, 35], [24 + fx, 31], [23 + fx, 23]], C.skin);
+      line(24 + fx, 22, 26 + fx, 19, C.skin1);
+      const eyes = diagonal ? [[29, 3], [39, 4]] : [[25, 4], [37, 4]];
+      for (const [x, width] of eyes) {
+        rect(x, 25, width, 6, C.white);
+        rect(x + 1, 25, width - 1, 6, C.iris);
+        rect(x + width - 2, 26, 2, 4, C.eye);
+        line(x - 1, 24, x + width - 1, 24, C.eye);
+        dot(x + 1, 25, C.white);
+        dot(x + width - 2, 30, C.hair1);
+        line(x, 22, x + width - 1, 22, C.hair0);
+      }
+      dot(diagonal ? 38 : 33, 31, C.skin1);
+      dot(diagonal ? 39 : 34, 32, C.skin0);
+      line(diagonal ? 34 : 30, 34, diagonal ? 37 : 33, 34, C.skin0);
+      dot(diagonal ? 35 : 31, 35, C.skin1);
+    }
+  }
+
+  if (rear) {
+    poly([[23, 12], [35, 10], [42, 13], [45, 20], [44, 29], [40, 35], [29, 37], [22, 34], [19, 27], [19, 20]], C.hair);
+    poly([[24, 15], [30, 12], [37, 13], [41, 17], [32, 16], [25, 20], [22, 25]], C.hair1);
+    line(23, 23, 25, 31, C.hair0);
+    line(30, 21, 31, 33, C.hair0);
+    line(39, 21, 38, 31, C.hair0);
+    if (long) {
+      poly([[22, 27], [42, 27], [43, 40], [40, 48], [36, 51], [33, 47], [28, 51], [23, 47], [21, 37]], C.hair);
+      line(25, 30, 26, 45, C.hair1);
+      line(29, 32, 30, 46, C.hair0);
+      line(36, 30, 37, 45, C.hair0);
+      line(40, 31, 39, 43, C.hair1);
+    } else {
+      poly([[22, 30], [42, 29], [40, 35], [36, 38], [33, 35], [28, 38], [24, 35]], C.hair);
+      line(28, 32, 28, 35, C.hair0);
+      line(36, 32, 35, 35, C.hair0);
+    }
+  } else if (side) {
+    poly([[23, 27], [22, 19], [24, 14], [28, 11], [36, 11], [41, 14], [44, 20], [43, 24], [40, 19], [37, 21], [35, 18], [33, 25], [31, 27], [30, 31], [27, 29]], C.hair);
+    poly([[25, 18], [29, 13], [35, 13], [38, 15], [31, 16], [27, 21]], C.hair1);
+    line(27, 22, 27, 27, C.hair0);
+    line(34, 16, 32, 21, C.hair0);
+    if (long) {
+      poly([[23, 24], [28, 26], [29, 37], [27, 49], [23, 51], [21, 46], [21, 32]], C.hair);
+      line(23, 30, 24, 45, C.hair1);
+      line(26, 32, 26, 46, C.hair0);
+    }
+  } else {
+    poly([[19, 24], [18, 19], [21, 14], [26, 10], [35, 10], [41, 13], [45, 20], [44, 26], [41, 22], [38, 18], [36, 23], [33, 17], [30, 23], [28, 18], [24, 23], [23, 20]], C.hair);
+    poly([[21, 18], [26, 13], [34, 12], [39, 15], [31, 15], [26, 18], [23, 22]], C.hair1);
+    line(25, 16, 23, 20, C.hair0);
+    line(32, 15, 30, 19, C.hair0);
+    line(38, 16, 40, 20, C.hair0);
+    if (long) {
+      line(19, 24, 19, 34, C.hair);
+      line(44, 25, 43, 36, C.hair);
+    }
+  }
+
+  if (hat === &#x27;cap&#x27;) {
+    poly(side ? [[23, 19], [25, 12], [31, 9], [39, 11], [42, 16], [42, 20]] : [[19, 19], [22, 12], [28, 9], [38, 10], [43, 15], [44, 20]], C.accent0);
+    poly(side ? [[25, 17], [28, 12], [35, 12], [38, 15], [37, 18]] : [[22, 17], [26, 12], [35, 12], [39, 16]], C.accent);
+    if (rear) {
+      line(21, 20, 42, 20, C.boot0);
+      rect(29, 19, 7, 2, C.boot1);
+      rect(31, 19, 2, 2, C.metal);
+    } else if (side) {
+      poly([[26, 20], [43, 18], [50, 21], [47, 24], [41, 22], [27, 22]], C.accent0);
+      line(33, 20, 46, 21, C.accent);
+    } else {
+      poly([[19, 20], [42, 19], [48, 22], [43, 24], [34, 22], [19, 22]], C.accent0);
+      line(23, 20, 42, 20, C.accent);
+    }
+  } else if (hat === &#x27;wizard&#x27;) {
+    poly([[21, 18], [27, 9], [31, 3], [35, 5], [39, 16], [45, 19], [48, 22], [43, 25], [20, 24], [15, 22]], C.accent0);
+    poly([[24, 17], [30, 6], [32, 6], [33, 11], [35, 17]], C.accent);
+    line(22, 18, 40, 18, C.boot0);
+    line(20, 21, 43, 21, C.accent);
+    if (!rear) { dot(32, 12, C.white); dot(31, 13, C.white); dot(33, 13, C.white); dot(32, 14, C.white); }
+  }
+
+  const body = pixels.slice();
+  for (let y = 1; y &lt; H - 1; y++) for (let x = 1; x &lt; W - 1; x++) {
+    const p = y * W + x;
+    if (!body[p] &amp;&amp; (body[p - 1] || body[p + 1] || body[p - W] || body[p + W])) pixels[p] = C.ink;
+  }
+  const ctx = canvas.getContext(&#x27;2d&#x27;);
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
+  const output = ctx.createImageData(W, H);
+  const rgba = P.map(hex =&gt; hex ? [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 255] : [0, 0, 0, 0]);
+  for (let i = 0; i &lt; pixels.length; i++) output.data.set(rgba[pixels[i]], i * 4);
+  ctx.putImageData(output, 0, 0);
+  return { direction, angle: direction * 45 };
+}
+
+// Original miniature RPG model. All visible surfaces are triangles in world space;
+// the camera is orthographic and a per-pixel depth buffer resolves occlusion.
+function drawModelDemo(canvas, angleDegrees, options = {}) {
+  const W = 128, H = 176;
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
+  const ctx = canvas.getContext(&#x27;2d&#x27;);
+  if (!ctx) return;
+  const choice = {
+    hair: options.hair === &#x27;long&#x27; ? &#x27;long&#x27; : &#x27;short&#x27;,
+    hat: [&#x27;cap&#x27;, &#x27;wizard&#x27;].includes(options.hat) ? options.hat : &#x27;none&#x27;,
+    outfit: [&#x27;green&#x27;, &#x27;red&#x27;].includes(options.outfit) ? options.outfit : &#x27;blue&#x27;
+  };
+  const key = JSON.stringify(choice);
+  const cache = drawModelDemo.meshCache || (drawModelDemo.meshCache = new Map());
+  let triangles = cache.get(key);
+  if (!triangles) {
+    triangles = [];
+    const C = {
+      skin: [238, 190, 151], skinShade: [204, 143, 112],
+      hair: [113, 67, 40], hairLight: [151, 95, 55], hairDark: [78, 46, 31],
+      cloth: { blue: [62, 112, 170], green: [76, 132, 94], red: [171, 77, 76] }[choice.outfit],
+      trim: [233, 219, 177], pants: [65, 63, 83], leather: [91, 58, 37],
+      sole: [58, 41, 31], gold: [204, 159, 80], eye: [44, 34, 38], white: [251, 244, 222]
+    };
+    const tri = (a, b, c, color, emissive = false) =&gt; triangles.push({ a, b, c, color, emissive });
+    const quad = (a, b, c, d, color, emissive = false) =&gt; {
+      tri(a, b, c, color, emissive); tri(a, c, d, color, emissive);
+    };
+    function ellipsoid(center, radius, color, segments = 12, rings = 8, accept = () =&gt; true) {
+      const p = (t, f) =&gt; [
+        center[0] + radius[0] * Math.sin(t) * Math.sin(f),
+        center[1] + radius[1] * Math.cos(t),
+        center[2] + radius[2] * Math.sin(t) * Math.cos(f)
+      ];
+      for (let j = 0; j &lt; rings; j++) for (let i = 0; i &lt; segments; i++) {
+        const t0 = j / rings * Math.PI, t1 = (j + 1) / rings * Math.PI;
+        const f0 = i / segments * Math.PI * 2, f1 = (i + 1) / segments * Math.PI * 2;
+        if (!accept((t0 + t1) / 2, (f0 + f1) / 2)) continue;
+        quad(p(t0, f0), p(t1, f0), p(t1, f1), p(t0, f1), color);
+      }
+    }
+    function box(cx, cy, cz, sx, sy, sz, color) {
+      const x0 = cx - sx / 2, x1 = cx + sx / 2;
+      const y0 = cy - sy / 2, y1 = cy + sy / 2;
+      const z0 = cz - sz / 2, z1 = cz + sz / 2;
+      quad([x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1], color);
+      quad([x1,y0,z0], [x0,y0,z0], [x0,y1,z0], [x1,y1,z0], color);
+      quad([x1,y0,z1], [x1,y0,z0], [x1,y1,z0], [x1,y1,z1], color);
+      quad([x0,y0,z0], [x0,y0,z1], [x0,y1,z1], [x0,y1,z0], color);
+      quad([x0,y1,z1], [x1,y1,z1], [x1,y1,z0], [x0,y1,z0], color);
+      quad([x0,y0,z0], [x1,y0,z0], [x1,y0,z1], [x0,y0,z1], color);
+    }
+    function frustum(cx, y0, y1, cz, rx0, rz0, rx1, rz1, color, n = 12) {
+      const ring = (i, y, rx, rz) =&gt; {
+        const a = i / n * Math.PI * 2;
+        return [cx + rx * Math.sin(a), y, cz + rz * Math.cos(a)];
+      };
+      for (let i = 0; i &lt; n; i++) {
+        const a = ring(i, y0, rx0, rz0), b = ring(i + 1, y0, rx0, rz0);
+        const c = ring(i + 1, y1, rx1, rz1), d = ring(i, y1, rx1, rz1);
+        quad(a, b, c, d, color);
+        tri([cx, y1, cz], d, c, color);
+        tri([cx, y0, cz], b, a, color);
+      }
+    }
+    function lock(base, tip, radius, color) {
+      // A solid tapered clump, with four side faces and a closed base.
+      const pts = [
+        [base[0]-radius,base[1],base[2]], [base[0],base[1],base[2]+radius],
+        [base[0]+radius,base[1],base[2]], [base[0],base[1],base[2]-radius]
+      ];
+      for (let i=0;i&lt;4;i++) tri(pts[i], pts[(i+1)%4], tip, color);
+      quad(pts[3],pts[2],pts[1],pts[0],color);
+    }
+
+    // Separate legs and rounded boots, with enough limb length for a standing pose.
+    for (const s of [-1, 1]) {
+      ellipsoid([s*.19,.78,-.015], [.115,.40,.135], C.pants, 10, 6);
+      ellipsoid([s*.19,.27,.075], [.145,.235,.225], C.leather, 10, 6);
+      box(s*.19,.085,.09,.275,.07,.39,C.sole);
+      frustum(s*.19,.36,.41,.015,.13,.155,.13,.155,C.gold,10);
+    }
+    // Tunic hem, upper body and cloth sleeves; trim is geometry, not a billboard.
+    frustum(0,1.08,1.82,0,.34,.205,.29,.175,C.cloth);
+    ellipsoid([0,1.85,0],[.325,.27,.185],C.cloth,12,6);
+    frustum(0,1.10,1.16,0,.345,.21,.34,.205,C.trim);
+    frustum(0,1.29,1.36,0,.324,.204,.32,.202,C.leather);
+    box(0,1.325,.218,.105,.10,.032,C.gold);
+    box(0,1.325,.238,.057,.047,.014,C.leather);
+    // A satchel makes the back and side silhouettes visibly different.
+    box(.25,1.17,-.045,.16,.22,.16,C.leather);
+    box(.25,1.24,.043,.18,.045,.028,C.gold);
+    for (const s of [-1,1]) {
+      ellipsoid([s*.39,1.85,0],[.15,.225,.16],C.cloth,10,6);
+      frustum(s*.40,1.65,1.70,.01,.123,.135,.13,.14,C.trim,10);
+      ellipsoid([s*.43,1.49,.025],[.10,.235,.105],C.skin,10,6);
+      ellipsoid([s*.45,1.26,.045],[.105,.135,.095],C.skin,10,6);
+      ellipsoid([s*.375,1.27,.11],[.038,.075,.045],C.skinShade,8,5);
+    }
+    frustum(0,1.98,2.23,0,.10,.10,.105,.10,C.skin,10);
+    // Two folded collar triangles, both front-facing and slightly raised.
+    quad([-.18,2.04,.10],[-.02,1.94,.204],[-.07,1.79,.205],[-.23,1.94,.16],C.trim);
+    quad([.18,2.04,.10],[.23,1.94,.16],[.07,1.79,.205],[.02,1.94,.204],C.trim);
+    box(0,1.69,.19,.026,.34,.018,C.leather);
+    for (const y of [1.58,1.74]) ellipsoid([.037,y,.205],[.025,.025,.015],C.gold,8,4);
+    // Small jacket seams on the back help show continuous rotation.
+    box(0,1.64,-.191,.025,.35,.015,C.trim);
+
+    // Rounded head, ears and facial details live on the +Z side of the head.
+    ellipsoid([0,2.60,0],[.465,.50,.385],C.skin,20,14);
+    for (const s of [-1,1]) {
+      ellipsoid([s*.46,2.58,-.015],[.075,.11,.06],C.skinShade,10,6);
+      ellipsoid([s*.463,2.59,.023],[.044,.07,.027],C.skin,8,5);
+      ellipsoid([s*.184,2.64,.354],[.092,.124,.035],C.white,14,10);
+      ellipsoid([s*.19,2.632,.387],[.052,.096,.020],C.hairDark,12,8);
+      ellipsoid([s*.193,2.637,.402],[.028,.074,.012],C.eye,10,8);
+      ellipsoid([s*.19-.017,2.685,.414],[.019,.027,.006],C.white,8,5);
+      ellipsoid([s*.183,2.785,.354],[.098,.022,.019],C.hairDark,12,4);
+    }
+    ellipsoid([0,2.48,.377],[.042,.045,.04],C.skin,10,6);
+    ellipsoid([0,2.365,.328],[.047,.015,.009],C.skinShade,12,4);
+
+    // Hair cap uses a variable hairline: low over the back, high over the face.
+    ellipsoid([0,2.65,-.025],[.49,.50,.405],C.hair,20,12,(t,f)=&gt; {
+      const front = Math.cos(f);
+      return t &lt; (front &gt; .35 ? 1.12 : front &lt; -.25 ? 1.95 : 1.53);
+    });
+    // Sculpted fringes and side locks follow the head in all viewing directions.
+    for (const [x,y,z,tx,ty,tz,r] of [
+      [-.29,2.94,.23,-.26,2.71,.354,.105],[-.13,3.05,.25,-.16,2.76,.385,.13],
+      [.055,3.06,.26,.025,2.77,.40,.13],[.23,2.99,.235,.18,2.75,.365,.12],
+      [-.41,2.78,.08,-.405,2.40,.11,.11],[.41,2.78,.08,.405,2.40,.11,.11]
+    ]) lock([x,y,z],[tx,ty,tz],r,C.hair);
+    lock([-.15,3.055,-.08],[-.23,3.20,-.11],.13,C.hairLight);
+    if (choice.hair === &#x27;long&#x27;) {
+      // Broad 3D back sections curve inward at the bottom, with separate highlights.
+      ellipsoid([0,2.15,-.265],[.43,.70,.15],C.hairDark,14,10);
+      for (const s of [-1,1]) {
+        ellipsoid([s*.29,2.17,-.245],[.14,.67,.17],C.hair,10,8);
+        lock([s*.31,1.80,-.22],[s*.28,1.45,-.18],.11,C.hair);
+        ellipsoid([s*.245,2.28,-.392],[.042,.44,.018],C.hairLight,8,6);
+      }
+    } else {
+      for (const s of [-1,1]) lock([s*.29,2.54,-.27],[s*.35,2.25,-.22],.12,C.hairDark);
+    }
+    if (choice.hat === &#x27;cap&#x27;) {
+      ellipsoid([0,2.91,-.025],[.51,.30,.43],C.cloth,16,8,(t)=&gt;t&lt;Math.PI*.59);
+      frustum(0,2.85,2.93,-.02,.515,.435,.515,.435,C.leather,16);
+      // Elliptical solid visor projects forward and is visible at side angles.
+      ellipsoid([0,2.865,.33],[.47,.035,.29],C.cloth,16,5);
+      box(0,3.00,.408,.08,.08,.022,C.gold);
+    } else if (choice.hat === &#x27;wizard&#x27;) {
+      ellipsoid([0,2.89,0],[.66,.035,.51],C.cloth,18,5);
+      frustum(0,2.91,3.46,-.02,.42,.34,.035,.035,C.cloth,14);
+      frustum(0,2.96,3.025,-.02,.386,.31,.35,.28,C.leather,14);
+      ellipsoid([0,3.15,.225],[.055,.065,.02],C.gold,8,5);
+    }
+    cache.set(key, triangles);
+  }
+
+  const image = ctx.createImageData(W,H);
+  const out = image.data;
+  const depth = new Float32Array(W*H).fill(-Infinity);
+  const radians = (Number.isFinite(angleDegrees) ? angleDegrees : 0) * Math.PI / 180;
+  const cy = Math.cos(radians), sy = Math.sin(radians);
+  const pitch = .10, cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const scale = 44;
+  const transform = p =&gt; {
+    const x = p[0]*cy+p[2]*sy, z = p[2]*cy-p[0]*sy;
+    return [W/2+x*scale, 163-(p[1]*cp-z*sp)*scale, p[1]*sp+z*cp];
+  };
+  const edge = (a,b,x,y)=&gt;(x-a[0])*(b[1]-a[1])-(y-a[1])*(b[0]-a[0]);
+  for (const face of triangles) {
+    const a=transform(face.a), b=transform(face.b), c=transform(face.c);
+    const area=edge(a,b,c[0],c[1]);
+    if (Math.abs(area)&lt;1e-7) continue;
+    const u=[b[0]-a[0],-(b[1]-a[1]),(b[2]-a[2])*scale];
+    const v=[c[0]-a[0],-(c[1]-a[1]),(c[2]-a[2])*scale];
+    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const length=Math.hypot(...n)||1;
+    n=n.map(x=&gt;x/length);
+    // Flip the camera-space normal of back-facing double-sided collar surfaces.
+    if(n[2]&lt;0) n=n.map(x=&gt;-x);
+    const light=Math.max(0, n[0]*-.38+n[1]*.67+n[2]*.63);
+    const shade=face.emissive?1:Math.round((.62+light*.38)*16)/16;
+    const color=face.color.map(value=&gt;Math.min(255,Math.round(value*shade)));
+    const minX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0])));
+    const maxX=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+    const minY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])));
+    const maxY=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+    for(let y=minY;y&lt;=maxY;y++) for(let x=minX;x&lt;=maxX;x++) {
+      const wa=edge(b,c,x+.5,y+.5)/area, wb=edge(c,a,x+.5,y+.5)/area, wc=1-wa-wb;
+      if(wa&lt;-.00001||wb&lt;-.00001||wc&lt;-.00001) continue;
+      const z=wa*a[2]+wb*b[2]+wc*c[2], i=y*W+x;
+      if(z&lt;=depth[i]) continue;
+      depth[i]=z;
+      out[i*4]=color[0];out[i*4+1]=color[1];out[i*4+2]=color[2];out[i*4+3]=255;
+    }
+  }
+  // A one-pixel silhouette outline is applied only into transparent neighbors.
+  const alpha=new Uint8Array(W*H);
+  for(let i=0;i&lt;alpha.length;i++) alpha[i]=out[i*4+3];
+  for(let y=1;y&lt;H-1;y++) for(let x=1;x&lt;W-1;x++) {
+    const i=y*W+x;
+    if(!alpha[i]&amp;&amp;(alpha[i-1]||alpha[i+1]||alpha[i-W]||alpha[i+W])) {
+      out[i*4]=52;out[i*4+1]=37;out[i*4+2]=31;out[i*4+3]=230;
+    }
+  }
+  ctx.putImageData(image,0,0);
+  return { angle: ((angleDegrees % 360)+360)%360, triangles: triangles.length, width: W, height: H };
+}
+
+  const root = document.getElementById(&#x27;guild-avatar-comparison&#x27;);
+  const labels = [&#x27;正面&#x27;, &#x27;右前&#x27;, &#x27;右側&#x27;, &#x27;右後&#x27;, &#x27;背面&#x27;, &#x27;左後&#x27;, &#x27;左側&#x27;, &#x27;左前&#x27;];
+  const defaults = () =&gt; ({ angle: 0, hair: &#x27;short&#x27;, hat: &#x27;none&#x27;, outfit: &#x27;blue&#x27; });
+  const states = { sprite: defaults(), model: defaults() };
+  let activeDemo = &#x27;sprite&#x27;;
+  const panels = {};
+  let restoring = false;
+  const normalize = angle =&gt; ((angle % 360) + 360) % 360;
+  const stateFor = value =&gt; ({
+    angle: typeof value?.angle === &#x27;number&#x27; &amp;&amp; Number.isFinite(value.angle) ? normalize(value.angle) : 0,
+    hair: [&#x27;short&#x27;, &#x27;long&#x27;].includes(value?.hair) ? value.hair : &#x27;short&#x27;,
+    hat: [&#x27;none&#x27;, &#x27;cap&#x27;, &#x27;wizard&#x27;].includes(value?.hat) ? value.hat : &#x27;none&#x27;,
+    outfit: [&#x27;blue&#x27;, &#x27;green&#x27;, &#x27;red&#x27;].includes(value?.outfit) ? value.outfit : &#x27;blue&#x27;
+  });
+  function persist() {
+    if (restoring || !window.openai?.setWidgetState) return;
+    const snapshot = { sprite: { ...states.sprite }, model: { ...states.model } };
+    Promise.resolve(window.openai.setWidgetState({
+      modelContent: { avatarDemos: snapshot },
+      privateContent: { activeDemo }
+    })).catch(() =&gt; {});
+  }
+  function paint(kind, announce = false) {
+    const { canvas, angle, readout, selects, summary } = panels[kind];
+    const state = states[kind];
+    const displayed = kind === &#x27;sprite&#x27; ? normalize(Math.round(state.angle / 45) * 45) : Math.round(normalize(state.angle)) % 360;
+    const direction = labels[Math.round(displayed / 45) % 8];
+    if (kind === &#x27;sprite&#x27;) drawSpriteDemo(canvas, displayed, state);
+    else drawModelDemo(canvas, displayed, state);
+    angle.value = String(displayed);
+    readout.textContent = `${direction} · ${displayed}°`;
+    canvas.setAttribute(&#x27;aria-label&#x27;, `${kind === &#x27;sprite&#x27; ? &#x27;2D&#x27; : &#x27;3D&#x27;} 角色，${direction}，${displayed} 度`);
+    canvas.dataset.angle = String(displayed);
+    for (const [name, select] of Object.entries(selects)) select.value = state[name];
+    if (announce) summary.textContent = Object.values(selects).map(select =&gt; select.options[select.selectedIndex].textContent).join(&#x27; · &#x27;) + ` · ${direction}`;
+  }
+  root.querySelectorAll(&#x27;[data-demo]&#x27;).forEach(panel =&gt; {
+    const kind = panel.dataset.demo;
+    const stage = panel.querySelector(&#x27;.avatar-stage&#x27;);
+    const canvas = panel.querySelector(&#x27;canvas&#x27;);
+    const angle = panel.querySelector(&#x27;input[type=&quot;range&quot;]&#x27;);
+    const readout = panel.querySelector(&#x27;.angle-readout&#x27;);
+    const selects = Object.fromEntries([...panel.querySelectorAll(&#x27;select&#x27;)].map(select =&gt; [select.name, select]));
+    const summary = panel.querySelector(&#x27;.demo-selection&#x27;);
+    panels[kind] = { canvas, angle, readout, selects, summary };
+    let drag = null;
+    stage.addEventListener(&#x27;pointerdown&#x27;, event =&gt; {
+      if (event.isPrimary === false || (event.pointerType === &#x27;mouse&#x27; &amp;&amp; event.button !== 0)) return;
+      drag = { id: event.pointerId, x: event.clientX, angle: states[kind].angle };
+      stage.setPointerCapture(event.pointerId);
+      stage.classList.add(&#x27;is-dragging&#x27;);
+    });
+    stage.addEventListener(&#x27;pointermove&#x27;, event =&gt; {
+      if (!drag || drag.id !== event.pointerId) return;
+      states[kind].angle = normalize(drag.angle + (event.clientX - drag.x) * 1.1);
+      paint(kind);
+    });
+    function finish(event) {
+      if (!drag || drag.id !== event.pointerId) return;
+      drag = null;
+      stage.classList.remove(&#x27;is-dragging&#x27;);
+      if (stage.hasPointerCapture?.(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+      paint(kind, true);
+      persist();
+    }
+    stage.addEventListener(&#x27;pointerup&#x27;, finish);
+    stage.addEventListener(&#x27;pointercancel&#x27;, finish);
+    stage.addEventListener(&#x27;lostpointercapture&#x27;, finish);
+    angle.addEventListener(&#x27;input&#x27;, () =&gt; { states[kind].angle = Number(angle.value); paint(kind); });
+    angle.addEventListener(&#x27;change&#x27;, () =&gt; { paint(kind, true); persist(); });
+    for (const [name, select] of Object.entries(selects)) select.addEventListener(&#x27;change&#x27;, () =&gt; {
+      states[kind][name] = select.value;
+      paint(kind, true);
+      persist();
+    });
+  });
+  function selectDemo(kind) {
+    activeDemo = kind === &#x27;model&#x27; ? &#x27;model&#x27; : &#x27;sprite&#x27;;
+    root.querySelectorAll(&#x27;[data-demo-panel]&#x27;).forEach(panel =&gt; { panel.hidden = panel.dataset.demoPanel !== activeDemo; });
+    root.querySelectorAll(&#x27;[data-show]&#x27;).forEach(button =&gt; { button.setAttribute(&#x27;aria-pressed&#x27;, String(button.dataset.show === activeDemo)); });
+  }
+  root.querySelectorAll(&#x27;[data-show]&#x27;).forEach(button =&gt; button.addEventListener(&#x27;click&#x27;, () =&gt; {
+    selectDemo(button.dataset.show);
+    persist();
+  }));
+  function restore(saved) {
+    restoring = true;
+    const source = saved?.modelContent?.avatarDemos;
+    for (const kind of [&#x27;sprite&#x27;, &#x27;model&#x27;]) {
+      states[kind] = stateFor(source?.[kind]);
+      paint(kind, true);
+    }
+    selectDemo(saved?.privateContent?.activeDemo);
+    restoring = false;
+  }
+  restore(window.openai?.widgetState);
+  window.addEventListener(&#x27;openai:set_globals&#x27;, event =&gt; {
+    if (event.detail?.globals &amp;&amp; Object.hasOwn(event.detail.globals, &#x27;widgetState&#x27;)) restore(event.detail.globals.widgetState);
+  });
+})();
+&lt;/script&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) =&gt; {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest(&quot;[data-tooltip]&quot;);
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) =&gt; {
+    lastPointerWasTouch =
+      event.type === &quot;pointerdown&quot; &amp;&amp; event.pointerType === &quot;touch&quot;;
+  };
+  const handleTouchClick = (event) =&gt; {
+    const isTouch = event.pointerType === &quot;touch&quot; || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch &amp;&amp; activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() =&gt; {
+      if (activeTrigger === trigger &amp;&amp; !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) =&gt; {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) =&gt; {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) =&gt; {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll(&quot;*&quot;)) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) =&gt; {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) =&gt; {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host &amp;&amp; !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger &amp;&amp; !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () =&gt; {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-tabs&quot;&gt;
+(() =&gt; {
+  const selector = &#x27;.nav[role=&quot;tablist&quot;] [role=&quot;tab&quot;]&#x27;;
+  const disabled = &#x27;:disabled,[aria-disabled=&quot;true&quot;]&#x27;;
+  const selectTab = (selected) =&gt; {
+    const panelId = selected.getAttribute(&quot;aria-controls&quot;);
+    for (const tab of selected.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;)) {
+      const active = tab === selected;
+      tab.classList.toggle(&quot;active&quot;, active);
+      tab.setAttribute(&quot;aria-selected&quot;, String(active));
+      const id = tab.getAttribute(&quot;aria-controls&quot;);
+      const panel = id &amp;&amp; document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden &amp;&amp; selected.id) {
+          panel.setAttribute(&quot;aria-labelledby&quot;, selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) =&gt; {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === &quot;click&quot;) {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;),
+    ).filter((candidate) =&gt; !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === &quot;ArrowRight&quot; || event.key === &quot;ArrowDown&quot;) {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === &quot;ArrowLeft&quot; || event.key === &quot;ArrowUp&quot;) {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === &quot;Home&quot;) {
+      next = 0;
+    } else if (event.key === &quot;End&quot;) {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll(&#x27;.nav[role=&quot;tablist&quot;]&#x27;)) {
+    const selected =
+      list.querySelector(&#x27;[role=&quot;tab&quot;][aria-selected=&quot;true&quot;]&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;].active&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;]&#x27;);
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener(&quot;click&quot;, interact);
+  document.addEventListener(&quot;keydown&quot;, interact);
+  window.addEventListener(&quot;pagehide&quot;, () =&gt; {
+    document.removeEventListener(&quot;click&quot;, interact);
+    document.removeEventListener(&quot;keydown&quot;, interact);
+  }, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-carousel&quot;&gt;
+  (() =&gt; {
+    for (const root of document.querySelectorAll(&quot;.viz-carousel&quot;)) {
+      const panels = Array.from(
+        root.querySelectorAll(&quot;:scope &gt; [data-variant]&quot;),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute(&quot;role&quot;, &quot;group&quot;);
+      panels.forEach((panel, index) =&gt; {
+        panel.hidden = index !== 0;
+        panel.setAttribute(&quot;role&quot;, &quot;group&quot;);
+        if (!panel.hasAttribute(&quot;aria-label&quot;)) {
+          panel.setAttribute(&quot;aria-label&quot;, panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement(&quot;div&quot;);
+      controls.className = &quot;viz-carousel-controls&quot;;
+      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;details class=&quot;viz-carousel-picker&quot;&gt;
+        &lt;summary class=&quot;cursor-interaction&quot;&gt;
+          &lt;span class=&quot;viz-carousel-count tabular-nums&quot;&gt;&lt;/span&gt;
+          &lt;span class=&quot;viz-carousel-name&quot;&gt;&lt;/span&gt;
+          &lt;svg class=&quot;viz-carousel-caret&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 20 21&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+            &lt;path d=&quot;M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z&quot; fill=&quot;currentColor&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0.6&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/summary&gt;
+        &lt;div class=&quot;viz-carousel-options&quot;&gt;&lt;/div&gt;
+      &lt;/details&gt;
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-next cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+      const previous = controls.querySelector(&quot;.viz-carousel-previous&quot;);
+      const next = controls.querySelector(&quot;.viz-carousel-next&quot;);
+      const picker = controls.querySelector(&quot;.viz-carousel-picker&quot;);
+      const summary = picker.querySelector(&quot;summary&quot;);
+      const count = controls.querySelector(&quot;.viz-carousel-count&quot;);
+      const name = controls.querySelector(&quot;.viz-carousel-name&quot;);
+      const options = controls.querySelector(&quot;.viz-carousel-options&quot;);
+      const status = document.createElement(&quot;span&quot;);
+      status.className = &quot;sr-only&quot;;
+      status.setAttribute(&quot;role&quot;, &quot;status&quot;);
+      status.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);
+      status.setAttribute(&quot;aria-atomic&quot;, &quot;true&quot;);
+      previous.setAttribute(
+        &quot;aria-label&quot;,
+        root.dataset.previousLabel ?? &quot;Previous variant&quot;,
+      );
+      next.setAttribute(&quot;aria-label&quot;, root.dataset.nextLabel ?? &quot;Next variant&quot;);
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener(&quot;pointerdown&quot;, (event) =&gt; {
+        summaryPointerHandled =
+          event.pointerType === &quot;mouse&quot; &amp;&amp; event.button === 0 &amp;&amp; !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener(&quot;click&quot;, (event) =&gt; {
+        if (summaryPointerHandled &amp;&amp; event.detail &gt; 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) =&gt; {
+        const choice = document.createElement(&quot;button&quot;);
+        choice.type = &quot;button&quot;;
+        choice.className = &quot;cursor-interaction&quot;;
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener(&quot;click&quot;, () =&gt; {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener(&quot;pointerup&quot;, (event) =&gt; {
+          if (
+            picker.open &amp;&amp;
+            event.pointerType === &quot;mouse&quot; &amp;&amp;
+            event.button === 0 &amp;&amp;
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) =&gt; {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) =&gt; {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            &quot;aria-current&quot;,
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot; &amp;&amp; picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === &quot;ArrowDown&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === &quot;ArrowUp&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open &amp;&amp; event.key === &quot;Home&quot;) {
+          nextIndex = 0;
+        } else if (picker.open &amp;&amp; event.key === &quot;End&quot;) {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) =&gt; {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () =&gt; {
+        mousePointerId = null;
+      };
+      const sizePicker = () =&gt; {
+        root.style.setProperty(
+          &quot;--viz-carousel-picker-height&quot;,
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener(&quot;toggle&quot;, sizePicker);
+      window.addEventListener(&quot;resize&quot;, sizePicker);
+      document.addEventListener(&quot;pointerdown&quot;, dismiss);
+      document.addEventListener(&quot;pointerup&quot;, endPointerSelection);
+      document.addEventListener(&quot;pointercancel&quot;, endPointerSelection);
+      window.addEventListener(&quot;blur&quot;, endPointerSelection);
+      window.addEventListener(
+        &quot;pagehide&quot;,
+        () =&gt; {
+          document.removeEventListener(&quot;pointerdown&quot;, dismiss);
+          document.removeEventListener(&quot;pointerup&quot;, endPointerSelection);
+          document.removeEventListener(&quot;pointercancel&quot;, endPointerSelection);
+          window.removeEventListener(&quot;blur&quot;, endPointerSelection);
+          window.removeEventListener(&quot;resize&quot;, sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+
+<script>(() => {
+  const frame = document.getElementById("codex-visualization");
+  if (!(frame instanceof HTMLIFrameElement)) {
+    return;
+  }
+  const isShare = document.documentElement.classList.contains(
+    "visualization-share-root",
+  );
+  let viewportHeight = globalThis.innerHeight;
+  let sizeFingerprint = null;
+  let sizeWriteTimeout;
+  let lastSize = null;
+  let pendingSize = null;
+  const storageKey = `codex:visualization-widget-state-v2:${JSON.stringify([
+    globalThis.location.pathname,
+    globalThis.location.search,
+  ])}`;
+  const sizeStorageKey = `${storageKey}:share-size-v1`;
+  const parseState = (serializedState) => {
+    if (
+      typeof serializedState !== "string" ||
+      new TextEncoder().encode(serializedState).length > 16 * 1024
+    ) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    /** @type {unknown} */
+    const state = JSON.parse(serializedState);
+    if (
+      state == null ||
+      typeof state !== "object" ||
+      Array.isArray(state) ||
+      ("imageIds" in state &&
+        (!Array.isArray(state.imageIds) || state.imageIds.length > 0))
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = { modelContent: null, privateContent: null, ...state };
+    const canonicalState = JSON.stringify(
+      storedState,
+      (_key, /** @type {unknown} */ value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          throw new TypeError("Widget state must contain finite numbers");
+        }
+        return value;
+      },
+    );
+    if (new TextEncoder().encode(canonicalState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    return storedState;
+  };
+  let storage = null;
+  let state = null;
+  try {
+    const localStorage = globalThis.localStorage;
+    const probeKey = `${storageKey}:probe`;
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    storage = localStorage;
+    const savedState = storage.getItem(storageKey);
+    if (savedState != null) {
+      try {
+        state = parseState(savedState);
+      } catch {
+        // Invalid saved state does not disable future writes.
+      }
+    }
+  } catch {
+    storage = null;
+  }
+  const persistSize = () => {
+    globalThis.clearTimeout(sizeWriteTimeout);
+    if (pendingSize == null) {
+      return;
+    }
+    try {
+      storage?.setItem(sizeStorageKey, pendingSize);
+    } catch {
+      // A denied or full cache must not affect the visualization.
+    }
+    pendingSize = null;
+  };
+  if (isShare) {
+    globalThis.addEventListener("pagehide", persistSize);
+  }
+  const initialGlobals = {
+    widgetState: state,
+    statePersistence: storage == null ? "none" : "local",
+  };
+
+  const channel = new MessageChannel();
+  channel.port1.addEventListener("message", (event) => {
+    const data = event.data;
+    if (typeof data !== "object" || data == null) {
+      return;
+    }
+    if (data.type === "widget-state-write") {
+      if (!Number.isSafeInteger(data.id) || data.id <= 0) {
+        return;
+      }
+      let ok = false;
+      try {
+        if (storage != null) {
+          const state = parseState(data.state);
+          storage.setItem(storageKey, JSON.stringify(state));
+          ok = true;
+        }
+      } catch {
+        // Storage denial, quota limits, and invalid state return a failed receipt.
+      }
+      channel.port1.postMessage({
+        type: "widget-state-result",
+        id: data.id,
+        ok,
+      });
+      return;
+    }
+    if (data.type === "height") {
+      const height = data.height;
+      if (
+        typeof height !== "number" ||
+        !Number.isFinite(height) ||
+        height < 0
+      ) {
+        return;
+      }
+      if (height <= 10_000) {
+        const width = isShare && storage != null ? frame.clientWidth : null;
+        frame.style.height = Math.ceil(height) + "px";
+        if (isShare && storage != null) {
+          const size = JSON.stringify({
+            fingerprint: sizeFingerprint,
+            width,
+            viewportHeight: globalThis.innerHeight,
+            dark: globalThis.matchMedia("(prefers-color-scheme: dark)").matches,
+            scale: globalThis.devicePixelRatio,
+            height: Math.ceil(height),
+          });
+          if (size !== lastSize) {
+            lastSize = size;
+            pendingSize = size;
+            globalThis.clearTimeout(sizeWriteTimeout);
+            sizeWriteTimeout = globalThis.setTimeout(persistSize, 100);
+          }
+        }
+      }
+      if (isShare) {
+        // Keep unusually tall content accessible without accepting an unbounded height.
+        if (height > 10_000 && Number.parseFloat(frame.style.height) === 0) {
+          frame.style.removeProperty("height");
+        }
+        frame.scrolling = height > 10_000 ? "auto" : "no";
+        document.documentElement.classList.add("visualization-share-ready");
+      }
+      return;
+    }
+    if (data.type === "scroll-to") {
+      const top = data.top;
+      if (
+        typeof top === "number" &&
+        Number.isFinite(top) &&
+        top >= 0 &&
+        globalThis.navigator.userActivation?.isActive === true
+      ) {
+        globalThis.scrollTo({
+          top: Math.ceil(
+            globalThis.scrollY + frame.getBoundingClientRect().top + top,
+          ),
+        });
+      }
+      return;
+    }
+    if (data.type === "open-external") {
+      const rawHref = data.href;
+      if (typeof rawHref !== "string") {
+        return;
+      }
+      let href;
+      try {
+        const url = new URL(rawHref, document.baseURI);
+        if (url.protocol !== "https:") {
+          return;
+        }
+        href = url.href;
+      } catch {
+        return;
+      }
+      if (globalThis.navigator.userActivation?.isActive === true) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      return;
+    }
+    if (data.type === "follow-up") {
+      const prompt = data.prompt;
+      if (
+        typeof prompt !== "string" ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      const title = data.title;
+      globalThis.prompt(typeof title === "string" ? title : prompt, prompt);
+    }
+  });
+  channel.port1.start();
+  const srcdoc = frame.dataset.srcdoc;
+  if (srcdoc == null) {
+    return;
+  }
+  globalThis.addEventListener("resize", () => {
+    const height = Number.parseFloat(frame.style.height);
+    if (!isShare && (!Number.isFinite(height) || height <= viewportHeight)) {
+      frame.style.removeProperty("height");
+    }
+    viewportHeight = globalThis.innerHeight;
+    channel.port1.postMessage({ type: "measure" });
+  });
+  frame.addEventListener(
+    "load",
+    () => {
+      frame.contentWindow?.postMessage(
+        { type: "codex-visualization-initialize" },
+        "*",
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  // Match the trusted bootstrap element, not the same text in an authored title.
+  const frameHtml = srcdoc.replace(
+    '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
+    () =>
+      '<script type="application/json" id="codex-visualization-widget-state">' +
+      JSON.stringify(initialGlobals).replaceAll("<", "\\u003c") +
+      "<\/script>",
+  );
+  if (isShare && storage != null) {
+    // Fingerprint the rendered document, including restored widget state, without
+    // storing its content. This is a layout cache, not a security identity.
+    let hash = 5381;
+    for (let index = 0; index < frameHtml.length; index += 1) {
+      hash = (hash * 33 + frameHtml.charCodeAt(index)) % 4_294_967_296;
+    }
+    sizeFingerprint = hash.toString(36);
+    try {
+      const size = JSON.parse(storage.getItem(sizeStorageKey) ?? "null");
+      if (
+        size?.fingerprint === sizeFingerprint &&
+        size.width === frame.clientWidth &&
+        size.viewportHeight === globalThis.innerHeight &&
+        size.dark ===
+          globalThis.matchMedia("(prefers-color-scheme: dark)").matches &&
+        size.scale === globalThis.devicePixelRatio &&
+        typeof size.height === "number" &&
+        Number.isFinite(size.height) &&
+        size.height >= 0 &&
+        size.height <= 10_000
+      ) {
+        frame.style.height = size.height + "px";
+      }
+    } catch {
+      // Ignore missing or invalid cache entries and measure the live frame.
+    }
+  }
+  frame.srcdoc = frameHtml;
+  delete frame.dataset.srcdoc;
+})();
+</script>
+</body>
+</html>

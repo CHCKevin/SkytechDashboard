@@ -7,7 +7,7 @@
 - 第三階段（像素畫面優化）：路線圖第 0–5 階段全部完成（研究、像素引擎、換上大廳、動畫與四個方向、裝飾），已合併到 `develop`（PR #3）。第 6 階段（AI 起稿）是選用，未做。
 - 任務欄「匯出工時表」連結（直接產生 OpenProject Timesheet PDF）：已完成實作與驗證，位於 `feature/timesheet-export`，已開 PR #4 到 `develop`。設計 `docs/superpowers/specs/2026-11-19-timesheet-export-design.md`，計畫 `docs/superpowers/plans/2026-11-19-timesheet-export.md`。
 - 任務欄「📋 待辦委託」（本機 TODO 便條，不連動 OpenProject）：已完成實作與驗證，位於 `feature/todo-board`，已開 PR #6 到 `develop`。需求與驗證紀錄見 `tasks/todo.md`。
-- 第三頁籤「公會成員」：已在 `feature/guild-members` 完成實作、自動測試與程式碼審查，尚未推送或開 PR。共用大廳名單，提供精細角色、九大能力評估、個人註記；整頁桌面／窄螢幕瀏覽器視覺驗證待補（本次瀏覽器工具未連接）。設計與計畫：`docs/superpowers/specs/2026-12-02-guild-members-design.md`、`docs/superpowers/plans/2026-12-02-guild-members.md`。
+- 第三頁籤「公會成員」：初版已透過 PR #7 合併到 `develop`（`95b52cd`）。共用大廳名單，提供精細角色、九大能力評估、個人註記。後續 2D 八方向紙娃娃整合位於 `feature/member-paper-doll`，尚未推送或開 PR；使用者選定 2D，3D demo 已保留於 `docs/demos/`。設計與計畫見 `docs/superpowers/specs/2026-12-02-guild-members-design.md`、`docs/superpowers/plans/2026-12-02-member-paper-doll.md`。
 
 ## 專案方向
 
@@ -68,9 +68,10 @@
 - 匯出工時表：OpenProject 的 Timesheet PDF 匯出屬於網頁路由，只認瀏覽器登入（API token 打 `/cost_reports` 會被轉到 `/login`），所以本工具只產生連結，由使用者的瀏覽器開啟。`/api/config` 回傳 `openProjectUrl`（即時模式為 origin，示例模式為 null）；`web/src/lib/timesheet.js` 依頂端所選日期算出週一到週日，組出 `/cost_reports.pdf` 加上舊版篩選參數（使用者 = me、`spent_on <>d`、`unit=-1`）。點擊後在新分頁由 OpenProject 排入匯出工作、跳到 job 狀態頁並自動下載 PDF；網址上的篩選會在同一個請求套用，不會沿用 session（已實測）。公司 OpenProject 若升級並改用新路由，舊網址應該會被轉址，但要重新驗證。
 - `web/`：Svelte 5 + Vite。`web/src/lib/api.js` 是唯一呼叫 `/api` 的模組。元件不得使用 inline style、`style:` 或 `transition:`（會違反 CSP）。
 - 公會成員：`GuildMembersTab.svelte` 讀 `GET /api/members` 的大廳共用名單，不讀工時。`GET/PATCH /api/members/:id/profile` 以成員 ID 保存九項 `levels`（null 未評估，整數 0～6 為 L0～L6）與純文字 `note`（最多 4000 字）。`server/member-profiles.mjs` 存 `member-profiles.json`／`demo-member-profiles.json`，沿用 `dataDir` 與序列化寫檔；離開大廳保留資料，重新加入相同 ID 可恢復。
-- 成員畫面：`lib/portrait.js` 依原造型產生 48×72 精細正面角色；`lib/abilities.js` 保存參考 Excel 的九面向、七等級與 63 格原文，執行時不讀 Excel，也不匯入原表人名與評分。`AbilityRadar` 點擊開啟原生 modal 的能力矩陣；`MemberNotes` 提供註記編輯。未儲存內容切換成員／頁籤／重新整理名單會確認，送出中不允許切換；個人資料不隨日期變動。
+- 成員畫面：`lib/portrait.js` 的 `portraitFor(userId, direction=0)` 經 `art/assets/paper-doll.js` 依原造型產生 64×96 八方向角色；`MemberPortrait.svelte` 提供水平拖曳及左／右／正面按鈕，切換成員重設方向，旋轉不寫入個人資料。`lib/abilities.js` 保存參考 Excel 的九面向、七等級與 63 格原文，執行時不讀 Excel，也不匯入原表人名與評分。`AbilityRadar` 點擊開啟能力矩陣；`MemberNotes` 提供註記編輯，未儲存內容切換保護仍保留。
 - 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱佔位。公會成員不顯示日期及日期切換按鈕，但使用 `visibility: hidden` 保留整列空間，並加 `inert`／`aria-hidden` 避免操作不可見控制項；不要條件刪除或用 `display: none` 造成移位。頁籤專屬操作放在內容區。持續規則記錄在 `web/src/AGENTS.md`。
 - 精細角色修訂（2026-12-02）：使用者確認參考經典《仙境傳說》的約三頭身全身站姿。`portrait.js` 已改為獨立繪製站姿，收窄頭肩、延長雙腿、手臂下垂、柔和大眼與成組髮束，頭飾遮住髮頂；原大廳角色保持坐姿。`node tools/art/portrait-preview.mjs` 可產生涵蓋五種髮型／六種頭飾的十人對照樣本（`art-out/portrait-comparison.png`）；可選第一個參數傳入舊版 portrait module 產生上舊下新的對照。圖像已實際檢視；本次相關 30 項前端測試與正式建置通過。
+- 八方向預覽：`node tools/art/portrait-preview.mjs --directions` 產生十位成員 × 八方向的 `art-out/portrait-directions.png`。2D／3D 比較展示可直接開啟 `docs/demos/avatar-rotation-demos.html`，操作及保留說明見同目錄 README。正式程式不載入 3D 繪製程式或新增 3D 套件。
 - 字型：俐方體11號 Cubic 11（SIL OFL 1.1），設計格線 12px，字級只用 12px／24px。
 
 ## 已驗證（2026-11-16）
@@ -88,7 +89,7 @@
 ## 已知限制與注意事項
 
 - 單人本機使用，沒有登入機制。
-- 公會成員（2026-12-02）自動測試後端 148、前端 355 全過，正式建置成功；已檢視七位精細角色樣本。整頁桌面／窄螢幕版面、真實瀏覽器焦點與 CSP 主控台尚未驗證（瀏覽器工具未連接），勿將元件測試當成瀏覽器實測。參考 Excel 仍是使用者未追蹤檔案，未加入提交。
+- 公會成員初版的元件測試與建置已通過。後續 2D 整合已以獨立示例服務（4201、暫存資料目錄）在 Chrome 驗證桌面／390px 版面、框外拖曳、真實觸控拖曳、切換回正面、能力與註記保存、未儲存切換保護；主控台無 runtime／CSP 錯誤，保留的 3D 展示也可離線切換角度。參考 Excel 仍是使用者未追蹤檔案，未加入提交。
 - 沒有計時器、週曆、月曆、拖曳排序，這些留待後續階段。
 - 重新 `npm run build` 會清空 `web/dist`；正在執行的伺服器仍指向舊檔名，頁面會載入失敗，必須重啟伺服器。
 - 驗證時若 4173 已被使用者自己的伺服器佔用，不要停掉它：另寫一份設定檔改用其他埠號與資料目錄。
