@@ -58,9 +58,19 @@ export function renderPaperDoll(look, requestedDirection = 0) {
   };
   const arm = (x, far = false) => {
     const shift = far ? 1 : 0;
-    poly([[x + 1, 41], [x + 5, 42], [x + 6, 51], [x + 4, 54], [x, 53], [x - 1, 47]], far ? C.cloth0 : C.cloth);
-    line(x, 44, x, 50, far ? C.cloth : C.cloth1);
-    line(x, 53, x + 4, 54, C.paper0);
+    const left = side ? far : x < 32;
+    const shoulder = left ? x + 8 : x - 4;
+    // Extend the sleeve cap into the yoke. Its sloping top overlaps the torso,
+    // so the shoulder is one fabric silhouette instead of a separate round arm.
+    poly(left
+      ? [[shoulder, 39], [x + 3, 40], [x, 43], [x - 1, 48], [x, 52], [x + 4, 53], [x + 5, 49], [x + 5, 44], [shoulder, 42]]
+      : [[shoulder, 39], [x + 1, 40], [x + 4, 43], [x + 5, 48], [x + 4, 52], [x, 53], [x - 1, 49], [x - 1, 44], [shoulder, 42]], far ? C.cloth0 : C.cloth);
+    const sleeveLight = far ? C.cloth : C.cloth1;
+    line(shoulder + (left ? -1 : 1), 40, x + 2, 42, sleeveLight);
+    line(left ? x : x + 4, 45, left ? x : x + 4, 49, sleeveLight);
+    // A short crease under the arm provides depth without an outlined socket.
+    line(left ? x + 4 : x, 47, left ? x + 4 : x, 50, C.cloth0);
+    line(x, left ? 52 : 53, x + 4, left ? 53 : 52, C.cloth0);
     poly([[x, 54], [x + 4, 54], [x + 4 + shift, 61], [x + 2, 65], [x - 1, 63], [x - 1, 59]], C.skin0);
     line(x + 1, 55, x + 1, 61, C.skin);
     rect(x, 60, 3, 4, far ? C.skin : C.skin1);

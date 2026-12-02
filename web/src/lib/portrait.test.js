@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { portraitFor, DIRECTION_LABELS, normalizeDirection } from './portrait.js';
 import { lookFor } from './sprite.js';
-import { PALETTE, RAMPS, EYE } from '../art/style.js';
+import { PALETTE, RAMPS, EYE, OUTLINE } from '../art/style.js';
 import { renderPaperDoll } from '../art/assets/paper-doll.js';
 
 const pixelsOf = art => {
@@ -115,5 +115,20 @@ test('covered hat crowns hide all hairstyles, including scalp and long-hair root
       const covered = crown('bald');
       for (const hair of hairs) expect(crown(hair), `${hat}/${hair}/${direction} crown leaks hair`).toEqual(covered);
     }
+  }
+});
+
+test('shoulder fabric joins the torso without empty notches or internal outline seams', () => {
+  const look = { ...lookFor(7), hair: 'bald', hat: 'none' };
+  for (const direction of [0, 1, 2, 4, 6, 7]) {
+    const { pixels, width } = renderPaperDoll(look, direction);
+    const row = [...pixels.slice(41 * width, 42 * width)];
+    // Ignore the exterior staircase outline, which may be wider beside a pack.
+    const filled = value => value !== 0 && value !== OUTLINE;
+    const left = row.findIndex(filled);
+    const right = row.findLastIndex(filled);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeGreaterThan(left);
+    expect(row.slice(left, right + 1).every(filled), `direction ${direction} has a detached shoulder`).toBe(true);
   }
 });
