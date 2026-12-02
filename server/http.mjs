@@ -5,7 +5,8 @@ import { HallFullError, HallStoreError } from './hall.mjs';
 import { buildHall } from './hall-status.mjs';
 import { QuestStoreError } from './quests.mjs';
 import { TodoNotFoundError, TodoStoreError } from './todos.mjs';
-import { InputError, parseDate, parseEntryInput, parseHallMemberInput, parsePathId, parseQuestInput, parseSearchTerm, parseTodoInput } from './validate.mjs';
+import { MemberProfileStoreError } from './member-profiles.mjs';
+import { InputError, parseDate, parseEntryInput, parseHallMemberInput, parseMemberProfileInput, parsePathId, parseQuestInput, parseSearchTerm, parseTodoInput } from './validate.mjs';
 
 // Vite 產物沒有 inline script 與 import map，因此用固定 CSP。
 export const CSP = "default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
@@ -22,8 +23,28 @@ class HttpError extends Error {
 }
 
 // 路由表：[方法, 路徑樣式, 處理函式]；同一路徑有多個方法時，405 的 Allow 依此產生。
-function routes({ source, quests, hall, todos, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl }) {
+function routes({ source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl }) {
+  async function requireMember(value) {
+    const userId = parsePathId(value, 'userId');
+    if (!(await hall.list()).some(member => member.userId === userId)) {
+      throw new HttpError(404, 'not_found', '這位成員已不在公會名單中，請重新整理名單');
+    }
+    return userId;
+  }
   return [
+    // 個人狀態不隨日期變動，也不需要讀取 OpenProject 工時。
+    ['GET', /^\/api\/members$/, async () => ({ body: await hall.list() })],
+    ['GET', /^\/api\/members\/([^/]+)\/profile$/, async ({ match }) => {
+      const userId = await requireMember(match[1]);
+      return { body: await profiles.get(userId) };
+    }],
+    ['PATCH', /^\/api\/members\/([^/]+)\/profile$/, async ({ match, readBody }) => {
+      parsePathId(match[1], 'userId');
+      const patch = parseMemberProfileInput(await readBody());
+      // 收完本體才檢查名單，避免慢速請求在成員離開後仍使用過期的檢查結果。
+      const userId = await requireMember(match[1]);
+      return { body: await profiles.update(userId, patch) };
+    }],
     ['GET', /^\/api\/health$/, () => ({ body: { status: 'ok', mode } })],
     ['GET', /^\/api\/me$/, async () => ({ body: await source.getMe() })],
     // 只有 origin（不含 token），前端用來組 OpenProject 報表連結；示例模式為 null。
@@ -78,8 +99,8 @@ function routes({ source, quests, hall, todos, mode, dailyTargetHours, leaveWork
   ];
 }
 
-export function createHandler({ source, quests, hall, todos, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl = null, staticFiles = {} }) {
-  const table = routes({ source, quests, hall, todos, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl });
+export function createHandler({ source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl = null, staticFiles = {} }) {
+  const table = routes({ source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl });
   return async (req, res) => {
     try {
       await route(req, res, table, staticFiles);
@@ -197,8 +218,8 @@ function handleError(req, res, error) {
   if (error instanceof SourceError) return sendError(req, res, statusFor(error.code), errorInfo(error));
   if (error instanceof HallFullError) return sendError(req, res, 409, { code: error.code, message: error.message });
   if (error instanceof TodoNotFoundError) return sendError(req, res, 404, { code: error.code, message: error.message });
-  if (error instanceof QuestStoreError || error instanceof HallStoreError || error instanceof TodoStoreError) {
-    const label = error instanceof QuestStoreError ? 'Quest' : error instanceof HallStoreError ? 'Hall' : 'Todo';
+  if (error instanceof QuestStoreError || error instanceof HallStoreError || error instanceof TodoStoreError || error instanceof MemberProfileStoreError) {
+    const label = error instanceof QuestStoreError ? 'Quest' : error instanceof HallStoreError ? 'Hall' : error instanceof MemberProfileStoreError ? 'Member profile' : 'Todo';
     console.error(`${label} store error:`, error.code);
     return sendError(req, res, 500, { code: error.code, message: error.message });
   }

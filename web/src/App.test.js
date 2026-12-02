@@ -12,6 +12,7 @@ vi.mock('./lib/api.js', async () => {
     pinQuest: vi.fn(), unpinQuest: vi.fn(),
     getHall: vi.fn(), searchUsers: vi.fn(), addHallMember: vi.fn(), removeHallMember: vi.fn(),
     listTodos: vi.fn(), createTodo: vi.fn(), updateTodo: vi.fn(), deleteTodo: vi.fn(),
+    listMembers: vi.fn(), getMemberProfile: vi.fn(), updateMemberProfile: vi.fn(),
   };
 });
 vi.mock('./lib/dates.js', async () => ({ ...(await vi.importActual('./lib/dates.js')), todayLocal: () => '2026-11-16' }));
@@ -29,6 +30,8 @@ beforeEach(() => {
   api.listActivities.mockResolvedValue([{ id: 3, name: 'Development', default: false }]);
   api.getHall.mockResolvedValue({ date: '2026-11-16', members: [] });
   api.listTodos.mockResolvedValue([]);
+  api.listMembers.mockResolvedValue([{ userId: 1, name: '成員甲' }]);
+  api.getMemberProfile.mockResolvedValue({ userId: 1, levels: Array(9).fill(null), note: '' });
 });
 
 test('loads user, quests and the day', async () => {
@@ -195,4 +198,20 @@ test('a banner from one tab does not follow you to the other tab', async () => {
   expect(await screen.findByRole('alert')).toBeTruthy();
   await userEvent.click(screen.getByRole('tab', { name: '公會大廳' }));
   expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('members tab hides date controls and protects unsaved notes when switching tabs', async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  render(App);
+  await userEvent.click(screen.getByRole('tab', { name: '公會成員' }));
+  expect(screen.queryByRole('navigation', { name: '切換日期' })).toBeNull();
+  await userEvent.click(await screen.findByRole('button', { name: '選擇成員甲' }));
+  await userEvent.click(await screen.findByRole('button', { name: '編輯個人註記' }));
+  await userEvent.type(screen.getByRole('textbox', { name: '個人註記' }), '保留草稿');
+  await userEvent.click(screen.getByRole('tab', { name: '任務欄' }));
+  expect(screen.getByRole('textbox').value).toBe('保留草稿');
+  await userEvent.click(screen.getByRole('tab', { name: '任務欄' }));
+  expect(await screen.findByText('前端登入頁改版')).toBeTruthy();
+  expect(screen.getByRole('navigation', { name: '切換日期' })).toBeTruthy();
+  confirm.mockRestore();
 });

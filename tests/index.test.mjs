@@ -138,3 +138,40 @@ test('live mode reports source errors as JSON and never prints the token', async
   });
   assert.ok(!output.includes('FAKE_TOKEN_123'));
 });
+
+test('demo startup stores profiles separately from live profiles and serves shared member IDs', async () => {
+  await runServer({ mode: 'demo' }, async (base, dir) => {
+    const members = await (await fetch(`${base}/api/members`)).json();
+    assert.equal(members.length, 5);
+    const userId = members[0].userId;
+    const response = await fetch(`${base}/api/members/${userId}/profile`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-Quest-Board': '1', Origin: base },
+      body: JSON.stringify({ note: '示例個人註記', levels: Array(9).fill(0) }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).note, '示例個人註記');
+    const saved = JSON.parse(await readFile(join(dir, 'data', 'demo-member-profiles.json'), 'utf8'));
+    assert.deepEqual(saved, [{ userId, levels: Array(9).fill(0), note: '示例個人註記' }]);
+    await assert.rejects(readFile(join(dir, 'data', 'member-profiles.json')), { code: 'ENOENT' });
+  });
+});
+
+test('live member profiles use the live file without reading OpenProject', async () => {
+  const closed = await freePort();
+  await runServer({ mode: 'live', baseUrl: `http://127.0.0.1:${closed}/`, apiToken: 'FAKE_TOKEN_123' }, async (base, dir) => {
+    const dataDir = join(dir, 'data');
+    await mkdir(dataDir, { recursive: true });
+    await writeFile(join(dataDir, 'hall.json'), JSON.stringify([{ userId: 11, name: 'Live member' }]));
+    assert.deepEqual(await (await fetch(`${base}/api/members`)).json(), [{ userId: 11, name: 'Live member' }]);
+    const response = await fetch(`${base}/api/members/11/profile`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-Quest-Board': '1', Origin: base },
+      body: JSON.stringify({ note: 'Live note' }),
+    });
+    assert.equal(response.status, 200);
+    await response.text();
+    assert.deepEqual(JSON.parse(await readFile(join(dataDir, 'member-profiles.json'), 'utf8')), [
+      { userId: 11, levels: Array(9).fill(null), note: 'Live note' },
+    ]);
+    await assert.rejects(readFile(join(dataDir, 'demo-member-profiles.json')), { code: 'ENOENT' });
+  });
+});

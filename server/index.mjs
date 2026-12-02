@@ -10,6 +10,7 @@ import { createQuestStore } from './quests.mjs';
 import { scanStaticFiles } from './static-files.mjs';
 import { createTimeTrackingSource } from './time-tracking.mjs';
 import { createTodoStore } from './todos.mjs';
+import { createMemberProfileStore } from './member-profiles.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -29,8 +30,9 @@ async function main() {
     { initial: config.mode === 'demo' ? DEMO_HALL_MEMBERS : [] },
   );
   const todos = createTodoStore(resolve(root, config.dataDir, config.mode === 'demo' ? 'demo-todos.json' : 'todos.json'));
+  const profiles = createMemberProfileStore(resolve(root, config.dataDir, config.mode === 'demo' ? 'demo-member-profiles.json' : 'member-profiles.json'));
   const handler = createHandler({
-    source, quests, hall, todos, mode: config.mode, dailyTargetHours: config.dailyTargetHours,
+    source, quests, hall, todos, profiles, mode: config.mode, dailyTargetHours: config.dailyTargetHours,
     leaveWorkPackageId: config.leaveWorkPackageId, staticFiles,
     // loadConfig 已正規化為 origin；示例模式為 null。
     openProjectUrl: config.baseUrl,
