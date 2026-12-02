@@ -33,7 +33,7 @@
 - [x] Implement `AbilityDialog.svelte`: native modal dialog with focus restoration; 9x7 radio matrix with descriptions, row clear controls, sticky headers, horizontal scrolling, local draft, save/cancel and retained failures.
 - [x] Implement `MemberNotes.svelte`: read view preserving newlines, editable textarea <=4000, save/cancel, retain errors, report dirty/saving state to page.
 - [x] Implement `GuildMembersTab.svelte`: persistent right roster, initial selection prompt, standalone roster/profile load errors and retry, request sequence protection, independent field saves, removed-member errors, dirty switch guards and beforeunload protection.
-- [x] Modify `App.svelte` and `TopBar.svelte`: third tab, hide date controls on members, parent-controlled navigation guard. Add scoped page/layout styles to `web/src/styles/pixel.css` with mobile roster first and no inline styles.
+- [x] Modify `App.svelte` and `TopBar.svelte`: third tab, parent-controlled navigation guard. Per the later user correction, keep the complete shared header including date controls on every tab. Add scoped page/layout styles to `web/src/styles/pixel.css` with mobile roster first and no inline styles.
 - [x] Rerun component and app tests. Exercise save/cancel, null versus zero, late responses, rejected writes and draft navigation.
 
 ## Task 4: Integration review, visual QA and handoff

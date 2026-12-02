@@ -12,13 +12,11 @@
       <button class="tab" role="tab" aria-selected={tab === id} onclick={() => ontab(id)}>{label}</button>
     {/each}
   </div>
-  {#if tab !== 'members'}
   <nav class="date-nav" aria-label="切換日期">
     <button class="btn" aria-label="前一天" onclick={() => onchange(addDays(date, -1))}>◀</button>
     <span>{formatDay(date)}</span>
     <button class="btn" aria-label="後一天" onclick={() => onchange(addDays(date, 1))}>▶</button>
     <button class="btn" disabled={date === todayLocal()} onclick={() => onchange(todayLocal())}>今天</button>
   </nav>
-  {/if}
   <span>冒險者：{me?.name ?? '…'}</span>
 </header>

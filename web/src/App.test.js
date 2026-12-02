@@ -200,18 +200,25 @@ test('a banner from one tab does not follow you to the other tab', async () => {
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-test('members tab hides date controls and protects unsaved notes when switching tabs', async () => {
+test('members tab keeps the shared header and protects unsaved notes when switching tabs', async () => {
   const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
   render(App);
+  const dateNav = screen.getByRole('navigation', { name: '切換日期' });
+  const header = screen.getByRole('banner');
+  const headerSections = [...header.children].map(element => element.tagName);
   await userEvent.click(screen.getByRole('tab', { name: '公會成員' }));
-  expect(screen.queryByRole('navigation', { name: '切換日期' })).toBeNull();
+  expect(screen.getByRole('navigation', { name: '切換日期' })).toBe(dateNav);
+  expect([...header.children].map(element => element.tagName)).toEqual(headerSections);
+  await userEvent.click(screen.getByRole('button', { name: '前一天' }));
   await userEvent.click(await screen.findByRole('button', { name: '選擇成員甲' }));
   await userEvent.click(await screen.findByRole('button', { name: '編輯個人註記' }));
   await userEvent.type(screen.getByRole('textbox', { name: '個人註記' }), '保留草稿');
+  expect(api.getMemberProfile).toHaveBeenCalledTimes(1);
   await userEvent.click(screen.getByRole('tab', { name: '任務欄' }));
   expect(screen.getByRole('textbox').value).toBe('保留草稿');
   await userEvent.click(screen.getByRole('tab', { name: '任務欄' }));
   expect(await screen.findByText('前端登入頁改版')).toBeTruthy();
   expect(screen.getByRole('navigation', { name: '切換日期' })).toBeTruthy();
+  expect(api.listEntries).toHaveBeenLastCalledWith('2026-11-15');
   confirm.mockRestore();
 });

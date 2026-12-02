@@ -69,6 +69,7 @@
 - `web/`：Svelte 5 + Vite。`web/src/lib/api.js` 是唯一呼叫 `/api` 的模組。元件不得使用 inline style、`style:` 或 `transition:`（會違反 CSP）。
 - 公會成員：`GuildMembersTab.svelte` 讀 `GET /api/members` 的大廳共用名單，不讀工時。`GET/PATCH /api/members/:id/profile` 以成員 ID 保存九項 `levels`（null 未評估，整數 0～6 為 L0～L6）與純文字 `note`（最多 4000 字）。`server/member-profiles.mjs` 存 `member-profiles.json`／`demo-member-profiles.json`，沿用 `dataDir` 與序列化寫檔；離開大廳保留資料，重新加入相同 ID 可恢復。
 - 成員畫面：`lib/portrait.js` 依原造型產生 48×72 精細正面角色；`lib/abilities.js` 保存參考 Excel 的九面向、七等級與 63 格原文，執行時不讀 Excel，也不匯入原表人名與評分。`AbilityRadar` 點擊開啟原生 modal 的能力矩陣；`MemberNotes` 提供註記編輯。未儲存內容切換成員／頁籤／重新整理名單會確認，送出中不允許切換；個人資料不隨日期變動。
+- 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱，不因頁籤隱藏共用區塊。頁籤專屬操作放在內容區；成員頁的日期變更不重讀個人資料。持續規則記錄在 `web/src/AGENTS.md`。
 - 精細角色修訂（2026-12-02）：使用者確認參考經典《仙境傳說》的約三頭身全身站姿。`portrait.js` 已改為獨立繪製站姿，收窄頭肩、延長雙腿、手臂下垂、柔和大眼與成組髮束，頭飾遮住髮頂；原大廳角色保持坐姿。`node tools/art/portrait-preview.mjs` 可產生涵蓋五種髮型／六種頭飾的十人對照樣本（`art-out/portrait-comparison.png`）；可選第一個參數傳入舊版 portrait module 產生上舊下新的對照。圖像已實際檢視；本次相關 30 項前端測試與正式建置通過。
 - 字型：俐方體11號 Cubic 11（SIL OFL 1.1），設計格線 12px，字級只用 12px／24px。
 
