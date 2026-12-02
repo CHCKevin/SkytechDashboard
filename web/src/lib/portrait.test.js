@@ -3,6 +3,39 @@ import { portraitFor } from './portrait.js';
 import { lookFor } from './sprite.js';
 import { PALETTE, RAMPS } from '../art/style.js';
 
+const pixelsFor = id => {
+  const pixels = Array(48 * 72).fill(null);
+  for (const rect of portraitFor(id).rects) for (let x = rect.x; x < rect.x + rect.w; x++) pixels[rect.y * 48 + x] = rect.color;
+  return pixels;
+};
+
+test('standing proportions have a narrower torso, hanging hands and separated full-length legs', () => {
+  // Check silhouettes across identities, independent of skin, clothing and headgear.
+  for (const id of [1, 2, 3, 7, 16, 42, 100]) {
+    const pixels = pixelsFor(id);
+    const row = y => pixels.slice(y * 48, (y + 1) * 48);
+    expect(row(14).filter(Boolean).length).toBeLessThanOrEqual(30);
+    expect(row(36).filter(Boolean).length).toBeLessThanOrEqual(28);
+    // Both legs reach from the hips toward the boots with a visible center gap.
+    for (const y of [52, 55, 58]) {
+      expect(row(y).slice(15, 22).some(Boolean)).toBe(true);
+      expect(row(y).slice(26, 33).some(Boolean)).toBe(true);
+      expect(row(y)[24]).toBeNull();
+    }
+    const skin = RAMPS[`skin${lookFor(id).skin}`].map(index => PALETTE[index]);
+    expect(row(47).slice(9, 16).some(color => skin.includes(color))).toBe(true);
+    expect(row(47).slice(32, 39).some(color => skin.includes(color))).toBe(true);
+    expect(row(68).filter(Boolean).length).toBeGreaterThanOrEqual(12);
+  }
+});
+
+test('caps and helmets cover high hair tufts rather than letting them pierce through the crown', () => {
+  for (const id of [10, 11]) {
+    expect(['cap', 'helmet']).toContain(lookFor(id).hat);
+    expect(pixelsFor(id).slice(0, 48 * 3).every(color => color === null)).toBe(true);
+  }
+});
+
 test('portraits are stable 48 by 72 pixel artwork preserving original identity colors', () => {
   for (const id of [1, 2, 3, 7, 16, 42, 100]) {
     const portrait = portraitFor(id);
