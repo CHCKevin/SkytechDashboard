@@ -2,9 +2,9 @@ import { summarizeReview } from './gitea-review.mjs';
 import { createGiteaTransport } from './gitea-transport.mjs';
 
 const ERRORS = {
-  gitea_not_configured: [503, '尚未設定 Gitea，請先設定近期事件來源'],
+  gitea_not_configured: [503, '尚未設定 Gitea，請先設定任務審核來源'],
   gitea_auth: [502, 'Gitea 驗證失敗，請檢查存取設定'],
-  gitea_forbidden: [502, '沒有權限讀取 Gitea 近期事件'],
+  gitea_forbidden: [502, '沒有權限讀取 Gitea 任務審核'],
   gitea_timeout: [504, 'Gitea 回應逾時，請稍後重試'],
   gitea_network: [502, '無法讀取 Gitea，請稍後重試'],
   gitea_changed: [503, 'Gitea 資料正在變動，請重試'],

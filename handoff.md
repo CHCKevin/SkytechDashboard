@@ -54,9 +54,9 @@
 
 禁止把 token 寫進文件、commit 或對話輸出。
 
-## 近期事件
+## 任務審核
 
-第四頁籤彙整 Gitea token 可見儲存庫的 PR，分成待處理與已合併／已關閉，每頁 10 筆。完整讀取後依 updated_at 全域遞減排序，相同時間依 ID 遞減；兩類與所有分頁共用 30 秒快照。「重新整理」保留分類並回第一頁，強制重讀快照。未設定 Gitea 時其他功能照常運作；示例模式兩類各有 24 筆固定假資料，不連線 Gitea。設定、安全邊界與讀取上限見 [近期事件設定](docs/recent-events.md)。
+第四頁籤彙整 Gitea token 可見儲存庫的 PR，分成待處理與已合併／已關閉，每頁 10 筆。完整讀取後依 updated_at 全域遞減排序，相同時間依 ID 遞減；兩類與所有分頁共用 30 秒快照。「重新整理」保留分類並回第一頁，強制重讀快照。未設定 Gitea 時其他功能照常運作；示例模式兩類各有 24 筆固定假資料，不連線 Gitea。設定、安全邊界與讀取上限見 [任務審核設定](docs/recent-events.md)。
 
 ## 架構重點
 
@@ -76,7 +76,7 @@
 - `web/`：Svelte 5 + Vite。`web/src/lib/api.js` 是唯一呼叫 `/api` 的模組。元件不得使用 inline style、`style:` 或 `transition:`（會違反 CSP）。
 - 公會成員：`GuildMembersTab.svelte` 讀 `GET /api/members` 的大廳共用名單，不讀工時。`GET/PATCH /api/members/:id/profile` 以成員 ID 保存九項 `levels`（null 未評估，整數 0～6 為 L0～L6）與純文字 `note`（最多 4000 字）。`server/member-profiles.mjs` 存 `member-profiles.json`／`demo-member-profiles.json`，沿用 `dataDir` 與序列化寫檔；離開大廳保留資料，重新加入相同 ID 可恢復。
 - 成員畫面：`lib/portrait.js` 的 `portraitFor(userId, direction=0)` 經 `art/assets/paper-doll.js` 依原造型產生 64×96 八方向角色；`MemberPortrait.svelte` 提供水平拖曳及左／右／正面按鈕，切換成員重設方向，旋轉不寫入個人資料。`lib/abilities.js` 保存參考 Excel 的九面向、七等級與 63 格原文，執行時不讀 Excel，也不匯入原表人名與評分。`AbilityRadar` 點擊開啟能力矩陣；`MemberNotes` 提供註記編輯，未儲存內容切換保護仍保留。
-- 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱佔位。公會成員與近期事件不顯示日期及日期切換按鈕，但使用 `visibility: hidden` 保留整列空間，並加 `inert`／`aria-hidden` 避免操作不可見控制項；不要條件刪除或用 `display: none` 造成移位。頁籤專屬操作放在內容區。持續規則記錄在 `web/src/AGENTS.md`。
+- 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱佔位。公會成員與任務審核不顯示日期及日期切換按鈕，但使用 `visibility: hidden` 保留整列空間，並加 `inert`／`aria-hidden` 避免操作不可見控制項；不要條件刪除或用 `display: none` 造成移位。頁籤專屬操作放在內容區。持續規則記錄在 `web/src/AGENTS.md`。
 - 精細角色修訂（2026-12-02）：使用者確認參考經典《仙境傳說》的約三頭身全身站姿。`portrait.js` 已改為獨立繪製站姿，收窄頭肩、延長雙腿、手臂下垂、柔和大眼與成組髮束，頭飾遮住髮頂；原大廳角色保持坐姿。`node tools/art/portrait-preview.mjs` 可產生涵蓋五種髮型／六種頭飾的十人對照樣本（`art-out/portrait-comparison.png`）；可選第一個參數傳入舊版 portrait module 產生上舊下新的對照。圖像已實際檢視；本次相關 30 項前端測試與正式建置通過。
 - 八方向預覽：`node tools/art/portrait-preview.mjs --directions` 產生十位成員 × 八方向的 `art-out/portrait-directions.png`。2D／3D 比較展示可直接開啟 `docs/demos/avatar-rotation-demos.html`，操作及保留說明見同目錄 README。正式程式不載入 3D 繪製程式或新增 3D 套件。
 - 八方向頭部修正：斜前臉採近側較大、遠側較窄的眼睛及專用臉頰／瀏海，側臉收短鼻尖、修順額頭／下巴並補上耳朵與鬢角，左側對稱處理。帽體繪製前先移除覆蓋範圍的髮型及頭皮輪廓，避免 cap／helmet／wizard／hood 穿髮；鐵盔開口補上額頭底色，避免透明缺口。512 項測試及建置通過，已檢視頭部對照並在實際示例頁面確認四個方向顯示正常。
@@ -125,3 +125,7 @@
 已實作四種待處理審核文字與兩分類「我有參與」徽章及可存取原因。後端以 Gitea 數值帳號 ID 判定，僅補充當頁最多 10 筆，保留全域排序及 30 秒列表快照。共用來源層 max4 請求、10 秒單次／35 秒整體預算、2500 請求上限；審核透過 limit1 與包含私人草稿的 X-Total-Count 完整讀取，最多200頁，超限報錯。帳號原生 review_requested 支援團隊邀請驗證。PR issue search ID 與 detail PR ID 不同，改以固定來源路徑及 PR number 對應。
 
 新測試覆蓋審核決定時間線、草稿／撤銷／過期、參與來源、隱藏草稿分頁、團隊 ghost actor、留言回覆、快取／in-flight、界限／逾時／失敗取消、分類變動、API 摘要不洩漏，以及 UI 四文字與歷史徽章。示例模式包含所有狀態。詳細規則見 docs/recent-events.md 與已核准 participation design。
+
+## 2026-12-03 任務審核固定列高
+
+依使用者指示將第四頁籤與載入／空白／錯誤文字改名為任務審核，API 路徑保留。所有資料列使用相同樣式，移除參與列額外邊線；我有參與徽章使用各列共同預留的位置。桌面列高88px、600px以下144px，長標題／人名最多兩行，副標單行省略並保留完整文字提示。頂部頁籤可換行以支援320px。驗證：30項相關前端測試、180項後端測試與建置通過；Chrome量測十列在一般及長文字案例中高度一致，320px／390px無水平溢出，無runtime／CSP錯誤。

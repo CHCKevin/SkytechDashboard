@@ -230,9 +230,9 @@ test('recent events is fourth tab and keeps the shared hidden date slot', async 
   api.listRecentEvents.mockResolvedValue({items:[],total:0,totalPages:0,page:1});
   render(App);
   const tabs = screen.getAllByRole('tab');
-  expect(tabs.map(tab=>tab.textContent)).toEqual(['任務欄','公會大廳','公會成員','近期事件']);
+  expect(tabs.map(tab=>tab.textContent)).toEqual(['任務欄','公會大廳','公會成員','任務審核']);
   await userEvent.click(tabs[3]);
-  await screen.findByText('目前沒有近期事件');
+  await screen.findByText('目前沒有任務審核');
   const nav = document.querySelector('.date-nav');
   expect(nav.classList.contains('date-nav-hidden')).toBe(true);
   expect(nav.getAttribute('aria-hidden')).toBe('true');
@@ -246,11 +246,11 @@ test('members dirty guard also protects switching to recent events', async () =>
   await userEvent.click(await screen.findByRole('button', { name: '選擇成員甲' }));
   await userEvent.click(await screen.findByRole('button', { name: '編輯個人註記' }));
   await userEvent.type(screen.getByRole('textbox', { name: '個人註記' }), '保留草稿');
-  await userEvent.click(screen.getByRole('tab', { name: '近期事件' }));
+  await userEvent.click(screen.getByRole('tab', { name: '任務審核' }));
   expect(screen.getByRole('textbox').value).toBe('保留草稿');
   expect(api.listRecentEvents).not.toHaveBeenCalled();
-  await userEvent.click(screen.getByRole('tab', { name: '近期事件' }));
-  await screen.findByText('目前沒有近期事件');
+  await userEvent.click(screen.getByRole('tab', { name: '任務審核' }));
+  await screen.findByText('目前沒有任務審核');
   expect(confirm).toHaveBeenCalledTimes(2);
   confirm.mockRestore();
 });

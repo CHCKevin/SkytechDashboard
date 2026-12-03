@@ -37,7 +37,7 @@ function routes({ recentEvents, source, quests, hall, todos, profiles, mode, dai
       const params = url.searchParams;
       for (const key of params.keys()) {
         if (!['category', 'page', 'refresh'].includes(key) || params.getAll(key).length !== 1) {
-          throw new HttpError(400, 'invalid_recent_events', '近期事件查詢參數不正確');
+          throw new HttpError(400, 'invalid_recent_events', '任務審核查詢參數不正確');
         }
       }
       const category = params.get('category') ?? 'pending';
@@ -45,7 +45,7 @@ function routes({ recentEvents, source, quests, hall, todos, profiles, mode, dai
       const page = Number(rawPage);
       if (!['pending', 'history'].includes(category) || !/^[1-9]\d*$/.test(rawPage) ||
           !Number.isSafeInteger(page) || (params.has('refresh') && params.get('refresh') !== '1')) {
-        throw new HttpError(400, 'invalid_recent_events', '近期事件查詢參數不正確');
+        throw new HttpError(400, 'invalid_recent_events', '任務審核查詢參數不正確');
       }
       return { body: await recentEvents.list({ category, page, refresh: params.has('refresh') }) };
     }],

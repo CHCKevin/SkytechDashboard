@@ -42,36 +42,44 @@
   onDestroy(() => { generation++; });
 </script>
 
-<section class="parchment recent-events" aria-label="近期事件">
+<section class="parchment recent-events" aria-label="任務審核">
   <div class="events-toolbar">
-    <div role="tablist" aria-label="事件分類" class="events-tabs">
+    <div role="tablist" aria-label="審核分類" class="events-tabs">
       <button role="tab" class="btn" aria-selected={category === 'pending'} onclick={() => select('pending')}>待處理</button>
       <button role="tab" class="btn" aria-selected={category === 'history'} onclick={() => select('history')}>已合併／已關閉</button>
     </div>
     <button class="btn" onclick={refresh} disabled={loading}>重新整理</button>
   </div>
   {#if loading}
-    <p role="status">讀取近期事件中…</p>
+    <p role="status">讀取任務審核中…</p>
   {:else if error}
     <p role="alert">{error}</p>
     <button class="btn" onclick={() => load()}>重試</button>
   {:else if result && result.total === 0}
-    <p>目前沒有近期事件</p>
+    <p>目前沒有任務審核</p>
   {:else if result}
     <table>
       <thead><tr><th>標題</th><th>提交人員</th><th>狀態</th></tr></thead>
       <tbody>
         {#each result.items as item (item.id)}
-          <tr class:involved={item.involved}>
-            <td><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a>{#if item.involved}<span class="participation" aria-label={`我有參與：${(item.involvementReasons || []).map(reason => reasons[reason]).filter(Boolean).join('、')}`}>我有參與</span>{/if}<small>{item.repository} #{item.number} · {new Date(item.updatedAt).toLocaleString()}</small></td>
-            <td data-label="提交人員">{item.author}</td>
+          <tr>
+            <td class="event-main">
+              <div class="event-summary">
+                <a class="event-title" href={item.url} title={item.title} target="_blank" rel="noopener noreferrer">{item.title}</a>
+                <small title={`${item.repository} #${item.number} · ${new Date(item.updatedAt).toLocaleString()}`}>{item.repository} #{item.number} · {new Date(item.updatedAt).toLocaleString()}</small>
+              </div>
+              {#if item.involved}
+                <span class="participation" aria-label={`我有參與：${(item.involvementReasons || []).map(reason => reasons[reason]).filter(Boolean).join('、')}`}>我有參與</span>
+              {/if}
+            </td>
+            <td data-label="提交人員"><span class="event-author" title={item.author}>{item.author}</span></td>
             <td data-label="狀態"><span class="event-status" class:merged={item.status === 'merged'} class:closed={item.status === 'closed'} class:approved={item.reviewStatus === 'approved'} class:changes={item.reviewStatus === 'changes_requested'}>{labels[item.status === 'pending' ? item.reviewStatus || item.status : item.status]}</span></td>
           </tr>
         {/each}
       </tbody>
     </table>
   {/if}
-  <nav class="events-pagination" aria-label="近期事件分頁">
+  <nav class="events-pagination" aria-label="任務審核分頁">
     <button class="btn" disabled={loading || !result || page <= 1} onclick={() => turn(page - 1)}>上一頁</button>
     {#if result && result.total > 0}<span>第 {page} / {result.totalPages} 頁 · 共 {result.total} 筆</span>{/if}
     <button class="btn" disabled={loading || !result || page >= result.totalPages} onclick={() => turn(page + 1)}>下一頁</button>
@@ -86,12 +94,16 @@
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th { text-align: left; }
   th:first-child { width: 65%; }
-  td, th { padding: .8rem .5rem; border-bottom: 1px solid var(--brass); overflow-wrap: anywhere; }
-  small { display: block; margin-top: .4rem; color: var(--wood-dark); }
+  td, th { padding: 12px 8px; border-bottom: 1px solid var(--brass); overflow-wrap: anywhere; }
+  tbody tr { height: 88px; }
+  td { height: 88px; vertical-align: middle; }
+  .event-main { position: relative; padding-right: 88px; }
+  .event-summary { display: grid; grid-template-rows: 36px 18px; gap: 6px; height: 60px; min-width: 0; }
+  .event-title, .event-author { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; max-height: 36px; line-height: 18px; overflow: hidden; }
+  small { display: block; color: var(--wood-dark); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   a { color: var(--wood-dark); font-weight: bold; }
-  .event-status { display: inline-block; padding: .2rem .45rem; border: 2px solid var(--ink); background: var(--brass); }
-  .participation { display: inline-block; margin: .35rem .5rem; padding: .1rem .35rem; border: 1px solid var(--wood-dark); font-size: var(--fs-1); }
-  tr.involved td:first-child { box-shadow: inset 3px 0 var(--wood-dark); }
+  .event-status { display: inline-block; padding: 2px 6px; border: 2px solid var(--ink); background: var(--brass); line-height: 18px; }
+  .participation { position: absolute; top: 12px; right: 8px; padding: 0 4px; border: 1px solid var(--wood-dark); font-size: var(--fs-1); line-height: 20px; white-space: nowrap; }
   .approved { background: var(--sage, #cdd8b4); }
   .changes { background: var(--rose, #dfc4bc); }
   .merged { background: var(--sage, #cdd8b4); }
@@ -99,9 +111,15 @@
   .events-pagination { justify-content: center; margin-top: 1rem; }
   @media (max-width: 600px) {
     thead { display: none; }
-    tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--brass); }
-    td { border: 0; }
+    tbody { display: block; }
+    tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 82px 60px; height: 144px; overflow: hidden; border-bottom: 1px solid var(--brass); }
+    td { border: 0; height: auto; padding: 8px; min-width: 0; }
     td:first-child { grid-column: 1 / -1; }
-    td[data-label]::before { content: attr(data-label) '：'; }
+    .event-main { padding-right: 88px; }
+    td[data-label] { display: flex; align-items: center; gap: 4px; }
+    td[data-label]::before { content: attr(data-label) '：'; flex: none; }
+    td[data-label='狀態'] { justify-content: flex-end; padding-inline: 4px; }
+    td[data-label='狀態']::before { display: none; }
+    .event-status { min-width: 0; }
   }
 </style>

@@ -2,7 +2,7 @@
   import { addDays, formatDay, todayLocal } from '../lib/dates.js';
 
   let { date, me, tab, onchange, ontab } = $props();
-  const TABS = [['quests', '任務欄'], ['hall', '公會大廳'], ['members', '公會成員'], ['events', '近期事件']];
+  const TABS = [['quests', '任務欄'], ['hall', '公會大廳'], ['members', '公會成員'], ['events', '任務審核']];
 </script>
 
 <header class="topbar">

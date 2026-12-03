@@ -52,7 +52,7 @@ test('errors retry and empty results have no invalid page counter', async () => 
   render(RecentEventsTab);
   await screen.findByRole('alert');
   await userEvent.click(screen.getByRole('button', { name: '重試' }));
-  await screen.findByText('目前沒有近期事件');
+  await screen.findByText('目前沒有任務審核');
   expect(screen.queryByText(/第 1 \/ 0 頁/)).toBeNull();
 });
 
@@ -116,7 +116,7 @@ test('shrinking to zero on a later page resets page one and disables both contro
   await screen.findByText('pending event 2');
   listRecentEvents.mockResolvedValue(data('pending', 3, 0));
   await userEvent.click(screen.getByRole('button', { name: '下一頁' }));
-  await screen.findByText('目前沒有近期事件');
+  await screen.findByText('目前沒有任務審核');
   expect(screen.getByRole('button', { name: '上一頁' }).disabled).toBe(true);
   expect(screen.getByRole('button', { name: '下一頁' }).disabled).toBe(true);
 });
