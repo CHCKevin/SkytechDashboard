@@ -8,6 +8,9 @@ const items = Array.from({ length: 48 }, (_, index) => ({
   repository: 'demo/guild',
   author: index % 2 ? '示例冒險者' : '公會夥伴',
   status: index < 24 ? 'pending' : index % 2 ? 'merged' : 'closed',
+  reviewStatus: index < 24 ? ['waiting_review', 'changes_requested', 'unreviewed', 'approved'][index % 4] : null,
+  involved: index % 3 === 0,
+  involvementReasons: index % 3 === 0 ? [['author'], ['reviewed'], ['commented']][Math.floor(index / 3) % 3] : [],
   updatedAt: new Date(Date.UTC(2026, 11, 3, 12, 0) - index * 60000).toISOString(),
   url: `https://gitea.example/demo/guild/pulls/${48 - index}`,
 }));

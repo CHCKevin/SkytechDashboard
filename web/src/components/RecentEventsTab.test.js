@@ -120,3 +120,24 @@ test('shrinking to zero on a later page resets page one and disables both contro
   expect(screen.getByRole('button', { name: '上一頁' }).disabled).toBe(true);
   expect(screen.getByRole('button', { name: '下一頁' }).disabled).toBe(true);
 });
+
+test('pending review summaries and accessible participation reasons render without changing history states', async () => {
+  const result = data('pending', 1, 4);
+  result.items = ['waiting_review', 'changes_requested', 'unreviewed', 'approved'].map((reviewStatus, index) => ({
+    ...result.items[0], id: index + 1, title: `review ${index}`, reviewStatus,
+    involved: index === 0, involvementReasons: index === 0 ? ['review_requested'] : [],
+  }));
+  listRecentEvents.mockResolvedValueOnce(result);
+  render(RecentEventsTab);
+  await screen.findByText('已核准／待合併');
+  for (const label of ['等待審核', '變更請求', '無人審核']) expect(screen.getByText(label)).toBeTruthy();
+  expect(screen.getByLabelText('我有參與：受邀審核')).toBeTruthy();
+  expect(screen.getAllByText('我有參與')).toHaveLength(1);
+  const history = data('history');
+  history.items[0] = { ...history.items[0], involved: true, involvementReasons: ['commented'], reviewStatus: null };
+  listRecentEvents.mockResolvedValueOnce(history);
+  await userEvent.click(screen.getByRole('tab', { name: '已合併／已關閉' }));
+  await screen.findByText('已合併');
+  expect(screen.getByLabelText('我有參與：曾留言')).toBeTruthy();
+  expect(screen.queryByText('無人審核')).toBeNull();
+});

@@ -1,3 +1,6 @@
+import { summarizeReview } from './gitea-review.mjs';
+import { createGiteaTransport } from './gitea-transport.mjs';
+
 const ERRORS = {
   gitea_not_configured: [503, '尚未設定 Gitea，請先設定近期事件來源'],
   gitea_auth: [502, 'Gitea 驗證失敗，請檢查存取設定'],
@@ -56,71 +59,52 @@ function normalize(row, origin) {
 
 export function createGiteaSource({
   baseUrl, apiToken, fetchImpl = fetch, now = Date.now,
-  requestTimeoutMs = 10000, operationTimeoutMs = 35000, maxPages = 200,
+  requestTimeoutMs = 10000, operationTimeoutMs = 35000, maxPages = 200, maxRequests = 2500,
 } = {}) {
-  let snapshot = null;
-  let inflight = null;
-
-  async function fetchSnapshot() {
-    if (!baseUrl || !apiToken) fail('gitea_not_configured');
-    const operation = new AbortController();
-    const timer = setTimeout(() => operation.abort(), Math.min(operationTimeoutMs, 35000));
-
-    async function read(page) {
-      if (operation.signal.aborted) fail('gitea_timeout');
-      const controller = new AbortController();
-      const abort = () => controller.abort();
-      operation.signal.addEventListener('abort', abort, { once: true });
-      let rejectTimeout;
-      // Race the entire fetch/body operation: injected transports may ignore abort.
-      const timeout = new Promise((_, reject) => {
-        rejectTimeout = () => {
-          controller.abort();
-          reject(new GiteaError('gitea_timeout'));
-        };
-      });
-      const requestTimer = setTimeout(rejectTimeout, Math.min(requestTimeoutMs, 10000));
-      operation.signal.addEventListener('abort', rejectTimeout, { once: true });
-      try {
-        return await Promise.race([timeout, (async () => {
-          const url = new URL('/api/v1/repos/issues/search', baseUrl);
-          url.search = new URLSearchParams({ type: 'pulls', state: 'all', page: String(page), limit: '50' });
-          const response = await fetchImpl(url.href, {
-            headers: { Accept: 'application/json', Authorization: `token ${apiToken}` },
-            redirect: 'manual', signal: controller.signal,
-          });
-          if (response.status === 401) fail('gitea_auth');
-          if (response.status === 403) fail('gitea_forbidden');
-          if (response.status >= 300 && response.status < 400) fail('gitea_format');
-          if (!response.ok) fail('gitea_network');
-          const rawTotal = response.headers.get('X-Total-Count');
-          if (rawTotal === null || !/^\d+$/.test(rawTotal) || !Number.isSafeInteger(Number(rawTotal))) {
-            fail('gitea_format');
-          }
-          let rows;
-          try { rows = await response.json(); } catch { fail('gitea_format'); }
-          if (!Array.isArray(rows) || rows.length > 50) fail('gitea_format');
-          return { total: Number(rawTotal), items: rows.map(row => normalize(row, new URL(baseUrl).origin)) };
-        })()]);
-      } catch (error) {
-        if (error instanceof GiteaError) throw error;
-        fail(controller.signal.aborted ? 'gitea_timeout' : 'gitea_network');
-      } finally {
-        clearTimeout(requestTimer);
-        operation.signal.removeEventListener('abort', abort);
-        operation.signal.removeEventListener('abort', rejectTimeout);
-      }
+  const transport = createGiteaTransport({ baseUrl, apiToken, fetchImpl, requestTimeoutMs, operationTimeoutMs, maxRequests, error: code => new GiteaError(code) });
+  let snapshot;
+  let snapshotFlight;
+  let userCache;
+  let userFlight;
+  let requestedCache;
+  let requestedFlight;
+  const summaries = new Map();
+  const summaryFlights = new Map();
+  const fresh = entry => entry && now() - entry.time < 30000;
+  function pruneSummaries() {
+    for (const [key, entry] of summaries) {
+      if (!fresh(entry)) summaries.delete(key);
     }
+    while (summaries.size > 1000) {
+      summaries.delete(summaries.keys().next().value);
+    }
+  }
 
+  async function array(path, query, budget) {
+    const result = await transport.read(path, query, budget);
+    if (!Array.isArray(result.data)) fail('gitea_format');
+    return result;
+  }
+  function total(headers) {
+    const value = headers.get('X-Total-Count');
+    if (value === null || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) fail('gitea_format');
+    return Number(value);
+  }
+  async function search(budget, query = {}) {
     async function round() {
+      const read = async page => {
+        const result = await array('/api/v1/repos/issues/search', { type: 'pulls', state: 'all', limit: '50', ...query, page: String(page) }, budget);
+        if (result.data.length > 50) fail('gitea_format');
+        return { count: total(result.headers), items: result.data.map(row => normalize(row, new URL(baseUrl).origin)) };
+      };
       const first = await read(1);
       const cap = first.items.length;
-      if (first.total === 0) {
+      if (!first.count) {
         if (cap) fail('gitea_changed');
         return [];
       }
-      if (!cap || cap > first.total) fail('gitea_changed');
-      const pages = Math.ceil(first.total / cap);
+      if (!cap || cap > first.count) fail('gitea_changed');
+      const pages = Math.ceil(first.count / cap);
       if (pages > maxPages) fail('gitea_limit');
       const results = [first];
       let next = 2;
@@ -131,40 +115,145 @@ export function createGiteaSource({
         }
       }));
       const items = results.flatMap(result => {
-        if (result.total !== first.total) fail('gitea_changed');
+        if (result.count !== first.count) fail('gitea_changed');
         return result.items;
       });
-      if (items.length !== first.total || new Set(items.map(item => item.id)).size !== items.length) {
-        fail('gitea_changed');
-      }
-      return items.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || b.id - a.id);
+      if (items.length !== first.count || new Set(items.map(item => item.id)).size !== items.length) fail('gitea_changed');
+      return items.sort((a,b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || b.id - a.id);
     }
-
     try {
-      let items;
-      try { items = await round(); } catch (error) {
-        if (error.code !== 'gitea_changed') throw error;
-        items = await round();
-      }
-      return { items, fetchedAt: new Date(now()).toISOString(), time: now() };
-    } finally {
-      clearTimeout(timer);
-      operation.abort();
+      return await round();
+    } catch (error) {
+      if (error.code !== 'gitea_changed') throw error;
+      return round();
     }
   }
-
+  async function me(budget) {
+    if (fresh(userCache)) return userCache.value;
+    if (!userFlight) userFlight = transport.read('/api/v1/user', {}, budget).then(({data}) => {
+      if (!positive(data?.id)) fail('gitea_format');
+      userCache = { time: now(), value: { id: data.id } };
+      return userCache.value;
+    }).finally(() => { userFlight = null; });
+    return userFlight;
+  }
+  async function requested(budget) {
+    if (fresh(requestedCache)) return requestedCache.value;
+    if (!requestedFlight) requestedFlight = search(budget, { review_requested: 'true' }).then(items => {
+      requestedCache = { time: now(), value: new Set(items.map(item => item.id)) };
+      return requestedCache.value;
+    }).finally(() => { requestedFlight = null; });
+    return requestedFlight;
+  }
+  function validateReviews(rows) {
+    for (const review of rows) {
+      if (!positive(review?.id) || (review.user != null && !Number.isSafeInteger(review.user.id)) ||
+          (review.team != null && !positive(review.team.id)) ||
+          !['PENDING','COMMENT','APPROVED','REQUEST_CHANGES','REQUEST_REVIEW'].includes(review.state) ||
+          typeof review.submitted_at !== 'string' || !Number.isFinite(Date.parse(review.submitted_at)) ||
+          (review.dismissed !== undefined && typeof review.dismissed !== 'boolean') ||
+          (review.stale !== undefined && typeof review.stale !== 'boolean') ||
+          (review.comments_count !== undefined && (!Number.isSafeInteger(review.comments_count) || review.comments_count < 0))) fail('gitea_format');
+    }
+  }
+  async function reviews(path, budget) {
+    // Gitea paginates before hiding other users' drafts. limit=1 has a known
+    // effective capacity even when server limits differ; total counts hidden rows.
+    const first = await array(path, {page:'1',limit:'1'}, budget);
+    const count = total(first.headers);
+    if (count > maxPages) fail('gitea_limit');
+    if (first.data.length > 1 || first.data.length > count) fail('gitea_changed');
+    const rows = [...first.data];
+    for (let page = 2; page <= count; page++) {
+      const result = await array(path, {page:String(page),limit:'1'}, budget);
+      if (total(result.headers) !== count || result.data.length > 1) fail('gitea_changed');
+      rows.push(...result.data);
+    }
+    if (new Set(rows.map(row => row.id)).size !== rows.length) fail('gitea_changed');
+    validateReviews(rows);
+    return rows;
+  }
+  function validateComments(rows) {
+    if (rows.some(row => row === null || typeof row !== 'object' || Array.isArray(row) ||
+        (row.user != null && !Number.isSafeInteger(row.user.id)))) fail('gitea_format');
+    return rows;
+  }
+  async function enrich(item, user, budget) {
+    const key = [item.id,item.updatedAt,user.id].join(':');
+    if (fresh(summaries.get(key))) return summaries.get(key).value;
+    if (!summaryFlights.has(key)) {
+      const flight = (async () => {
+        const repo = item.repository.split('/').map(encodeURIComponent).join('/');
+        const path = '/api/v1/repos/' + repo;
+        const pull = path + '/pulls/' + item.number;
+        const [{data:detail}, allReviews] = await Promise.all([
+          transport.read(pull, {}, budget), reviews(pull + '/reviews', budget),
+        ]);
+        if (!positive(detail?.id) || detail.number !== item.number || !Number.isSafeInteger(detail.user?.id) || !['open','closed'].includes(detail.state) || typeof detail.merged !== 'boolean' ||
+            !Array.isArray(detail.requested_reviewers || []) || !Array.isArray(detail.assignees || [])) fail('gitea_format');
+        const status = detail.merged ? 'merged' : detail.state === 'closed' ? 'closed' : 'pending';
+        if (status !== item.status) fail('gitea_changed');
+        const input = { detail, reviews: allReviews, me: user, comments: [], reviewComments: [] };
+        let summary = summarizeReview(input);
+        if (!summary.involved && allReviews.some(review => review.team?.id && review.state === 'REQUEST_REVIEW')) {
+          input.requestedForMe = (await requested(budget)).has(item.id);
+          summary = summarizeReview(input);
+        }
+        if (!summary.involved) {
+          const comments = await array(path + '/issues/' + item.number + '/comments', {}, budget);
+          input.comments = validateComments(comments.data);
+          const commentTotal = comments.headers.get('X-Total-Count');
+          if (commentTotal !== null && total(comments.headers) !== comments.data.length) fail('gitea_format');
+          summary = summarizeReview(input);
+        }
+        if (!summary.involved) {
+          for (const review of allReviews.filter(review => review.state !== 'PENDING' && review.comments_count !== 0)) {
+            const result = await array(pull + '/reviews/' + review.id + '/comments', {}, budget);
+            input.reviewComments.push(...validateComments(result.data));
+            summary = summarizeReview(input);
+            if (summary.involved) break;
+          }
+        }
+        summaries.set(key, { time: now(), value: summary });
+        pruneSummaries();
+        return summary;
+      })().finally(() => { summaryFlights.delete(key); });
+      summaryFlights.set(key, flight);
+    }
+    return summaryFlights.get(key);
+  }
   return {
     async list({ category = 'pending', page = 1, refresh = false } = {}) {
-      if (!['pending', 'history'].includes(category) || !positive(page)) {
-        throw new TypeError('Invalid recent events selection');
+      if (!['pending','history'].includes(category) || !positive(page)) throw new TypeError('Invalid recent events selection');
+      if (!baseUrl || !apiToken) fail('gitea_not_configured');
+      pruneSummaries();
+      const budget = transport.operation();
+      try {
+        if (!snapshotFlight && (refresh || !fresh(snapshot))) {
+          snapshot = null;
+          if (refresh) requestedCache = null;
+          snapshotFlight = search(budget).then(items => {
+            snapshot = { items, time: now(), fetchedAt: new Date(now()).toISOString() };
+            return snapshot;
+          }).finally(() => { snapshotFlight = null; });
+        }
+        const value = snapshotFlight ? await snapshotFlight : snapshot;
+        const result = pageSnapshot(value.items, value.fetchedAt, { category, page });
+        if (!result.items.length) return result;
+        const user = await me(budget);
+        if (refresh) {
+          for (const item of result.items) {
+            summaries.delete([item.id, item.updatedAt, user.id].join(':'));
+          }
+        }
+        result.items = await Promise.all(result.items.map(async item => ({
+          ...item, ...await enrich(item, user, budget),
+        })));
+        return result;
+      } catch (error) {
+        budget.cancel();
+        throw error;
       }
-      if (!inflight && (refresh || !snapshot || now() - snapshot.time >= 30000)) {
-        // Invalidate before refresh so a failed fetch cannot present stale data as fresh.
-        snapshot = null;
-        inflight = fetchSnapshot().then(value => (snapshot = value)).finally(() => { inflight = null; });
-      }
-      const value = inflight ? await inflight : snapshot;
-      return pageSnapshot(value.items, value.fetchedAt, { category, page });
     },
   };
 }

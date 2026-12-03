@@ -7,7 +7,8 @@
   let loading = $state(true);
   let error = $state('');
   let generation = 0;
-  const labels = { pending: '待處理', merged: '已合併', closed: '已關閉' };
+  const labels = { pending: '待處理', merged: '已合併', closed: '已關閉', waiting_review: '等待審核', changes_requested: '變更請求', unreviewed: '無人審核', approved: '已核准／待合併' };
+  const reasons = { author: '建立者', assignee: '受指派', review_requested: '受邀審核', reviewed: '曾提交審核', commented: '曾留言' };
 
   async function load(refresh = false, adjusted = false) {
     const current = ++generation;
@@ -61,10 +62,10 @@
       <thead><tr><th>標題</th><th>提交人員</th><th>狀態</th></tr></thead>
       <tbody>
         {#each result.items as item (item.id)}
-          <tr>
-            <td><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a><small>{item.repository} #{item.number} · {new Date(item.updatedAt).toLocaleString()}</small></td>
+          <tr class:involved={item.involved}>
+            <td><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a>{#if item.involved}<span class="participation" aria-label={`我有參與：${(item.involvementReasons || []).map(reason => reasons[reason]).filter(Boolean).join('、')}`}>我有參與</span>{/if}<small>{item.repository} #{item.number} · {new Date(item.updatedAt).toLocaleString()}</small></td>
             <td data-label="提交人員">{item.author}</td>
-            <td data-label="狀態"><span class="event-status" class:merged={item.status === 'merged'} class:closed={item.status === 'closed'}>{labels[item.status]}</span></td>
+            <td data-label="狀態"><span class="event-status" class:merged={item.status === 'merged'} class:closed={item.status === 'closed'} class:approved={item.reviewStatus === 'approved'} class:changes={item.reviewStatus === 'changes_requested'}>{labels[item.status === 'pending' ? item.reviewStatus || item.status : item.status]}</span></td>
           </tr>
         {/each}
       </tbody>
@@ -89,6 +90,10 @@
   small { display: block; margin-top: .4rem; color: var(--wood-dark); }
   a { color: var(--wood-dark); font-weight: bold; }
   .event-status { display: inline-block; padding: .2rem .45rem; border: 2px solid var(--ink); background: var(--brass); }
+  .participation { display: inline-block; margin: .35rem .5rem; padding: .1rem .35rem; border: 1px solid var(--wood-dark); font-size: var(--fs-1); }
+  tr.involved td:first-child { box-shadow: inset 3px 0 var(--wood-dark); }
+  .approved { background: var(--sage, #cdd8b4); }
+  .changes { background: var(--rose, #dfc4bc); }
   .merged { background: var(--sage, #cdd8b4); }
   .closed { background: var(--rose, #dfc4bc); }
   .events-pagination { justify-content: center; margin-top: 1rem; }

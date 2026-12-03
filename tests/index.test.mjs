@@ -193,3 +193,16 @@ test('live starts without Gitea configuration and reports only recent events una
   assert.equal((await response.json()).error.code,'gitea_not_configured');
  });
 });
+
+test('demo recent events exercise all review states and participation in both categories', async () => {
+  const {createDemoRecentEventsSource} = await import('../server/demo-recent-events.mjs');
+  const source = createDemoRecentEventsSource();
+  const pending = await source.list();
+  assert.deepEqual([...new Set(pending.items.map(item=>item.reviewStatus))].sort(),['approved','changes_requested','unreviewed','waiting_review']);
+  for (const category of ['pending','history']) {
+    const result = await source.list({category});
+    assert.ok(result.items.some(item=>item.involved));
+    assert.ok(result.items.some(item=>!item.involved));
+    if (category==='history') assert.ok(result.items.every(item=>item.reviewStatus===null));
+  }
+});

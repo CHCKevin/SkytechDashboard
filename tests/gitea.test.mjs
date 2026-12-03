@@ -10,9 +10,23 @@ const row = (id, extra = {}) => ({
 const response = (items, total = items.length, status = 200) => new Response(JSON.stringify(items), {
   status, headers: { 'X-Total-Count': String(total) },
 });
-const source = options => createGiteaSource({
-  baseUrl: 'https://gitea.example', apiToken: 'secret', ...options,
-});
+const source = (options = {}) => {
+  if (options.fullTransport) return createGiteaSource({baseUrl:'https://gitea.example',apiToken:'secret',...options});
+  const rows = new Map();
+  const original = options.fetchImpl;
+  return createGiteaSource({baseUrl:'https://gitea.example',apiToken:'secret',...options, fetchImpl: async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path === '/api/v1/user') return response({id:7});
+    if (path.endsWith('/reviews')) return response([]);
+    if (/\/pulls\/\d+$/.test(path)) {
+      const row = rows.get(Number(path.split('/').at(-1)));
+      return response({...row, user:{id:7}, merged:row.pull_request.merged, requested_reviewers:[]});
+    }
+    const result = await original(url,init);
+    try { for (const row of await result.clone().json()) rows.set(row.id,row); } catch {}
+    return result;
+  }});
+};
 
 function paginated(rows, cap, calls = []) {
   return async (url, options) => {
@@ -40,7 +54,7 @@ test('reads all capped pages, globally sorts stable ID ties and then categorizes
   assert.equal(pending.items[0].author, 'Alice');
   assert.equal(pending.items[0].url, 'https://gitea.example/team/repo/pulls/24');
   assert.deepEqual(Object.keys(pending.items[0]).sort(),
-    ['id', 'number', 'title', 'repository', 'author', 'status', 'updatedAt', 'url'].sort());
+    ['id', 'number', 'title', 'repository', 'author', 'status', 'updatedAt', 'url', 'reviewStatus', 'involved', 'involvementReasons'].sort());
 });
 
 test('shared snapshot expires at thirty seconds and refresh bypasses a fresh snapshot', async () => {
@@ -179,4 +193,134 @@ test('operation deadline includes body reads even when fetch ignores abort', asy
   const started = Date.now();
   await assert.rejects(s.list({}), error => error.code === 'gitea_timeout');
   assert.ok(Date.now() - started < 500);
+});
+
+test('enriches only selected rows, caches summaries, refreshes and strips upstream private fields', async () => {
+  const calls = [];
+  const rows = Array.from({length: 12}, (_, index) => row(index + 1));
+  const s = source({ fullTransport: true, fetchImpl: async url => {
+    const path = new URL(url).pathname;
+    calls.push(path);
+    if (path === '/api/v1/user') return response({id: 7, email: 'private@example.com'});
+    if (path.endsWith('/search')) return response(rows);
+    if (path.endsWith('/reviews')) return response([]);
+    if (path.endsWith('/comments')) return response([]);
+    const number = Number(path.split('/').at(-1));
+    return response({ ...rows.find(item => item.number === number), merged: false, user: {id: 7}, requested_reviewers: [] });
+  }});
+  const result = await s.list();
+  assert.equal(result.items.length, 10);
+  assert.equal(result.items[0].involved, true);
+  assert.equal(result.items[0].reviewStatus, 'unreviewed');
+  assert.equal(calls.filter(path => /\/pulls\/\d+$/.test(path)).length, 10);
+  assert.ok(!JSON.stringify(result).includes('private@example.com'));
+  const count = calls.length;
+  await s.list();
+  assert.equal(calls.length, count);
+  await s.list({refresh: true});
+  assert.ok(calls.length > count);
+});
+
+function enrichmentTransport({ reviewRows = [], comments = [], codeComments = [], detailExtra = {}, delay = 0 } = {}) {
+  const calls = [];
+  const fetchImpl = async url => {
+    const parsed = new URL(url);
+    calls.push(parsed);
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    if (parsed.pathname === '/api/v1/user') return response({id:7});
+    if (parsed.pathname.endsWith('/search')) return response([row(1)]);
+    if (parsed.pathname.endsWith('/reviews')) {
+      const page = Number(parsed.searchParams.get('page'));
+      return response(reviewRows[page - 1] ? [reviewRows[page - 1]] : [], reviewRows.length);
+    }
+    if (/\/reviews\/\d+\/comments$/.test(parsed.pathname)) return response(codeComments);
+    if (parsed.pathname.endsWith('/comments')) return response(comments);
+    return response({...row(1), user:{id:1}, merged:false, requested_reviewers:[], ...detailExtra});
+  };
+  return {calls, fetchImpl};
+}
+const apiReview = (id, state, extra = {}) => ({id,state,user:{id:2},submitted_at:'2026-12-01T00:00:00Z',...extra});
+
+test('review count crosses hidden pending pages and code comment replies establish participation', async () => {
+  const fixture = enrichmentTransport({reviewRows:[null,apiReview(2,'APPROVED')], codeComments:[{user:{id:7},body:'PRIVATE'}]});
+  const result = await source({fullTransport:true,...fixture}).list();
+  assert.equal(result.items[0].reviewStatus,'approved');
+  assert.deepEqual(result.items[0].involvementReasons,['commented']);
+  assert.equal(fixture.calls.filter(url=>url.pathname.endsWith('/reviews')).length,2);
+  assert.ok(!JSON.stringify(result).includes('PRIVATE'));
+});
+
+test('team invitation uses the native account query and accepts ghost team actors', async () => {
+  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'REQUEST_REVIEW',{user:{id:0},team:{id:3}})]});
+  const result = await source({fullTransport:true,...fixture}).list();
+  assert.equal(result.items[0].involved,true);
+  assert.ok(fixture.calls.some(url=>url.searchParams.get('review_requested')==='true'));
+});
+
+test('general comments avoid extra review comment reads and use numeric identity', async () => {
+  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'COMMENT')], comments:[{user:{id:7}}]});
+  const result = await source({fullTransport:true,...fixture}).list();
+  assert.deepEqual(result.items[0].involvementReasons,['commented']);
+  assert.ok(!fixture.calls.some(url=>/\/reviews\/\d+\/comments$/.test(url.pathname)));
+});
+
+test('changed category and malformed enrichment fail without caching false summaries', async () => {
+  for (const [detailExtra,code] of [[{state:'closed'},'gitea_changed'],[{requested_reviewers:'bad'},'gitea_format'],[{assignees:'bad'},'gitea_format']]) {
+    const fixture = enrichmentTransport({detailExtra});
+    const s = source({fullTransport:true,...fixture});
+    await assert.rejects(s.list(),error=>error.code===code);
+    await assert.rejects(s.list(),error=>error.code===code);
+    assert.equal(fixture.calls.filter(url=>/\/pulls\/1$/.test(url.pathname)).length,2);
+  }
+});
+
+test('review page and request bounds explicitly fail and enrichment body uses the list deadline', async () => {
+  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'COMMENT'),apiReview(2,'COMMENT')]});
+  await assert.rejects(source({fullTransport:true,...fixture,maxPages:1}).list(),error=>error.code==='gitea_limit');
+  await assert.rejects(source({fullTransport:true,...fixture,maxRequests:2}).list(),error=>error.code==='gitea_limit');
+  const slow = enrichmentTransport({delay:8});
+  await assert.rejects(source({fullTransport:true,...slow,operationTimeoutMs:20}).list(),error=>error.code==='gitea_timeout');
+});
+
+test('concurrent selected-page readers share all enrichment work', async () => {
+  const fixture = enrichmentTransport({comments:[{user:{id:7}}],delay:2});
+  const s = source({fullTransport:true,...fixture});
+  await Promise.all([s.list(),s.list()]);
+  assert.equal(fixture.calls.filter(url=>/\/pulls\/1$/.test(url.pathname)).length,1);
+  assert.equal(fixture.calls.filter(url=>url.pathname==='/api/v1/user').length,1);
+});
+
+test('failed enrichment cancels sibling reads and a later request recovers', async () => {
+  let fail = true;
+  let aborted = 0;
+  const s = source({fullTransport:true,fetchImpl:async (url,options)=>{
+    const path = new URL(url).pathname;
+    if (path==='/api/v1/user') return response({id:7});
+    if (path.endsWith('/search')) return response([row(1)]);
+    if (path.endsWith('/reviews')) {
+      if (!fail) return response([]);
+      return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>{aborted++;reject(Error('aborted'));},{once:true}));
+    }
+    if (fail) return response([],0,403);
+    return response({...row(1),user:{id:7},merged:false,requested_reviewers:[]});
+  }});
+  await assert.rejects(s.list(),error=>error.code==='gitea_forbidden');
+  assert.equal(aborted,1);
+  fail=false;
+  assert.equal((await s.list()).items[0].involved,true);
+});
+
+test('Gitea issue search IDs differ from pull IDs and nullable collections are valid', async () => {
+  const fixture = enrichmentTransport({detailExtra:{id:999,number:1,requested_reviewers:null,assignees:null}});
+  assert.equal((await source({fullTransport:true,...fixture}).list()).items[0].reviewStatus,'unreviewed');
+});
+
+test('deleted actors remain nonparticipants while valid summaries stay readable', async () => {
+  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'COMMENT',{user:{id:-1},comments_count:0})],comments:[{user:{id:-1}}],detailExtra:{user:{id:-1}}});
+  assert.equal((await source({fullTransport:true,...fixture}).list()).items[0].involved,false);
+});
+
+test('null comment entries fail with a sanitized Gitea format error', async () => {
+  const fixture = enrichmentTransport({comments:[null]});
+  await assert.rejects(source({fullTransport:true,...fixture}).list(),error=>error.code==='gitea_format');
 });
