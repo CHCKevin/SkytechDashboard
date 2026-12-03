@@ -8,7 +8,7 @@ import { parseConfig, loadConfig } from '../server/config.mjs';
 test('demo defaults to loopback, no token, and default paths', () => {
   assert.deepEqual(parseConfig({ mode: 'demo' }), {
     mode: 'demo', host: '127.0.0.1', port: 4173,
-    baseUrl: null, apiToken: null,
+    baseUrl: null, apiToken: null, gitea: null,
     dailyTargetHours: 8, leaveWorkPackageId: 200, dataDir: 'data', staticDir: 'web/dist',
   });
 });
@@ -59,4 +59,20 @@ test('leaveWorkPackageId defaults to 200 and must be a positive integer', () => 
   for (const bad of [0, -1, 1.5, '200', null]) {
     assert.throws(() => parseConfig({ mode: 'demo', leaveWorkPackageId: bad }), /leaveWorkPackageId/);
   }
+});
+
+test('optional Gitea config is normalized and demo ignores credentials', () => {
+  const live = { mode: 'live', baseUrl: 'https://op.example', apiToken: 'op' };
+  assert.equal(parseConfig(live).gitea, null);
+  assert.deepEqual(parseConfig({ ...live, gitea: {
+    baseUrl: 'https://gitea.example/', apiToken: ' key ',
+  } }).gitea, { baseUrl: 'https://gitea.example', apiToken: 'key' });
+  for (const gitea of [
+    { baseUrl: 'https://u:p@gitea.example', apiToken: 'key' },
+    { baseUrl: 'https://gitea.example/path', apiToken: 'key' },
+    { baseUrl: 'https://gitea.example', apiToken: '' }, null,
+  ]) assert.throws(() => parseConfig({ ...live, gitea }));
+  assert.equal(parseConfig({ mode: 'demo', gitea: {
+    baseUrl: 'bad', apiToken: 'secret',
+  } }).gitea, null);
 });

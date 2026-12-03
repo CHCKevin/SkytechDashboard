@@ -23,7 +23,7 @@ export function parseConfig(input) {
   const dataDir = nonEmpty(input.dataDir ?? 'data', 'dataDir');
   const staticDir = nonEmpty(input.staticDir ?? 'web/dist', 'staticDir');
   const config = {
-    mode: input.mode, host: '127.0.0.1', port, baseUrl: null, apiToken: null,
+    mode: input.mode, host: '127.0.0.1', port, baseUrl: null, apiToken: null, gitea: null,
     dailyTargetHours, leaveWorkPackageId, dataDir, staticDir,
   };
   if (input.mode === 'demo') return Object.freeze(config);
@@ -36,7 +36,16 @@ export function parseConfig(input) {
   if (typeof input.apiToken !== 'string' || !input.apiToken.trim()) {
     throw new Error('Live mode requires apiToken');
   }
-  return Object.freeze({ ...config, baseUrl: url.origin, apiToken: input.apiToken.trim() });
+  let gitea = null;
+  if (input.gitea !== undefined) {
+    const value = input.gitea;
+    let origin;
+    try { origin = new URL(value?.baseUrl); } catch { throw new Error('gitea.baseUrl must be an HTTP(S) origin'); }
+    if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password || origin.search || origin.hash || origin.pathname !== '/') throw new Error('gitea.baseUrl must be an HTTP(S) origin');
+    if (typeof value.apiToken !== 'string' || !value.apiToken.trim()) throw new Error('gitea.apiToken must be a non-empty string');
+    gitea = Object.freeze({ baseUrl: origin.origin, apiToken: value.apiToken.trim() });
+  }
+  return Object.freeze({ ...config, baseUrl: url.origin, apiToken: input.apiToken.trim(), gitea });
 }
 
 export async function loadConfig(path) {

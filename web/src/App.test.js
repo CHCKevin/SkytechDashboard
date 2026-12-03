@@ -6,7 +6,7 @@ import App from './App.svelte';
 vi.mock('./lib/api.js', async () => {
   const { ApiError } = await vi.importActual('./lib/api.js');
   return {
-    ApiError,
+    ApiError, listRecentEvents: vi.fn(),
     getMe: vi.fn(), getConfig: vi.fn(), listQuests: vi.fn(), listEntries: vi.fn(), createEntry: vi.fn(),
     updateEntry: vi.fn(), deleteEntry: vi.fn(), listActivities: vi.fn(), searchWorkPackages: vi.fn(),
     pinQuest: vi.fn(), unpinQuest: vi.fn(),
@@ -223,5 +223,34 @@ test('members tab keeps the shared header and protects unsaved notes when switch
   expect(await screen.findByText('前端登入頁改版')).toBeTruthy();
   expect(screen.getByRole('navigation', { name: '切換日期' })).toBeTruthy();
   expect(api.listEntries).toHaveBeenLastCalledWith('2026-11-15');
+  confirm.mockRestore();
+});
+
+test('recent events is fourth tab and keeps the shared hidden date slot', async () => {
+  api.listRecentEvents.mockResolvedValue({items:[],total:0,totalPages:0,page:1});
+  render(App);
+  const tabs = screen.getAllByRole('tab');
+  expect(tabs.map(tab=>tab.textContent)).toEqual(['任務欄','公會大廳','公會成員','任務審核']);
+  await userEvent.click(tabs[3]);
+  await screen.findByText('目前沒有任務審核');
+  const nav = document.querySelector('.date-nav');
+  expect(nav.classList.contains('date-nav-hidden')).toBe(true);
+  expect(nav.getAttribute('aria-hidden')).toBe('true');
+});
+
+test('members dirty guard also protects switching to recent events', async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  api.listRecentEvents.mockResolvedValue({ items: [], total: 0, totalPages: 0, page: 1 });
+  render(App);
+  await userEvent.click(screen.getByRole('tab', { name: '公會成員' }));
+  await userEvent.click(await screen.findByRole('button', { name: '選擇成員甲' }));
+  await userEvent.click(await screen.findByRole('button', { name: '編輯個人註記' }));
+  await userEvent.type(screen.getByRole('textbox', { name: '個人註記' }), '保留草稿');
+  await userEvent.click(screen.getByRole('tab', { name: '任務審核' }));
+  expect(screen.getByRole('textbox').value).toBe('保留草稿');
+  expect(api.listRecentEvents).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('tab', { name: '任務審核' }));
+  await screen.findByText('目前沒有任務審核');
+  expect(confirm).toHaveBeenCalledTimes(2);
   confirm.mockRestore();
 });

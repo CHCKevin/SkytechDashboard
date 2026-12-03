@@ -566,3 +566,25 @@ test('corrupt hall file is a 500 with a clear code', async () => {
     assert.equal(res.json.error.code, 'hall_corrupt');
   });
 });
+test('recent events accepts only local typed category/page/refresh parameters', async () => {
+  const seen = [];
+  await withServer({ recentEvents: { list: async options => {
+    seen.push(options);
+    return { items: [], total: 0 };
+  } } }, async port => {
+    assert.equal((await send(port, '/api/recent-events?category=history&page=2&refresh=1')).status, 200);
+    assert.deepEqual(seen, [{ category: 'history', page: 2, refresh: true }]);
+    for (const query of [
+      'page=0', 'page=-1', 'page=1.0', 'page=9007199254740992', 'category=all', 'refresh=0',
+      'url=https://evil.example', 'page=1&page=2', 'category=pending&category=history',
+    ]) assert.equal((await send(port, '/api/recent-events?' + query)).status, 400, query);
+  });
+});
+
+test('missing recent events configuration has a sanitized typed error', async () => {
+  await withServer({}, async port => {
+    const result = await send(port, '/api/recent-events');
+    assert.equal(result.status, 503);
+    assert.equal(result.json.error.code, 'gitea_not_configured');
+  });
+});

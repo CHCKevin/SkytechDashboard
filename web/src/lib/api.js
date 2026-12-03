@@ -58,3 +58,4 @@ export const listTodos = () => request('/api/todos');
 export const createTodo = input => request('/api/todos', { method: 'POST', body: input });
 export const updateTodo = (id, patch) => request(`/api/todos/${id}`, { method: 'PATCH', body: patch });
 export const deleteTodo = id => request(`/api/todos/${id}`, { method: 'DELETE' });
+export const listRecentEvents = (category, page, { refresh = false } = {}) => request(`/api/recent-events?category=${encodeURIComponent(category)}&page=${encodeURIComponent(page)}${refresh ? '&refresh=1' : ''}`);

@@ -1,3 +1,5 @@
+import { createGiteaSource } from './gitea.mjs';
+import { createDemoRecentEventsSource } from './demo-recent-events.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -32,6 +34,7 @@ async function main() {
   const todos = createTodoStore(resolve(root, config.dataDir, config.mode === 'demo' ? 'demo-todos.json' : 'todos.json'));
   const profiles = createMemberProfileStore(resolve(root, config.dataDir, config.mode === 'demo' ? 'demo-member-profiles.json' : 'member-profiles.json'));
   const handler = createHandler({
+    recentEvents: config.mode === 'demo' ? createDemoRecentEventsSource() : createGiteaSource(config.gitea ?? {}),
     source, quests, hall, todos, profiles, mode: config.mode, dailyTargetHours: config.dailyTargetHours,
     leaveWorkPackageId: config.leaveWorkPackageId, staticFiles,
     // loadConfig 已正規化為 origin；示例模式為 null。
