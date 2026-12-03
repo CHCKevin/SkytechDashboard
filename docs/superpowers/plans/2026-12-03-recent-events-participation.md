@@ -38,4 +38,3 @@ Files: create `server/gitea-review.mjs` (pure summary rules), `server/gitea-tran
 - Isolated Chrome QA: all four pending labels; involvement badges and accessible reasons on both categories; historical statuses preserved; ten rows; page/category/refresh behavior; header46px unchanged; dates hidden/inert;390px and injected long strings no overflow; no runtime/CSP console errors.
 - Live read-only: first20 rows per category globally ordered; pending57 with12 involved, history1441 with10 involved in sampled20; whole verification~6.3seconds. No private titles, discussion bodies, or secrets printed.
 - Secret exclusion scan passed. Local configuration remains ignored; screenshots and reference files remain untracked. Work retained on feature/recent-events; no PR publication requested for this increment.
-

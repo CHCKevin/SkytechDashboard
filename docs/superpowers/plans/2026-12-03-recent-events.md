@@ -36,4 +36,3 @@ Files: create `server/gitea.mjs`, `server/demo-recent-events.mjs`, `tests/gitea.
 - Isolated Chrome demo QA: both categories show ten rows; pagination, reset and refresh work; header stays 46px tall; hidden dates remain inert; 390px layout and injected long strings have no horizontal overflow; zero runtime/console errors.
 - Live read-only verification: pending 58 / history 1440; first two pages of both categories ordered by updated time. Token exclusion scan passed; local configuration stays ignored.
 - Feature remains on feature/recent-events; no PR publication included in this task.
-
