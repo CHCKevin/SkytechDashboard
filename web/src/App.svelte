@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import * as api from './lib/api.js';
   import { todayLocal } from './lib/dates.js';
+  import RecentEventsTab from './components/RecentEventsTab.svelte';
   import HallTab from './components/HallTab.svelte';
   import QuestTab from './components/QuestTab.svelte';
   import TopBar from './components/TopBar.svelte';
@@ -38,6 +39,8 @@
   {/if}
   {#if tab === 'hall'}
     <HallTab {date} onbanner={message => (banner = message)} />
+  {:else if tab === 'events'}
+    <RecentEventsTab />
   {:else if tab === 'members'}
     <GuildMembersTab bind:this={membersPage} />
   {:else}

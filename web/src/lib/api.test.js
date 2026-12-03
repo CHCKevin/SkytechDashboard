@@ -81,3 +81,9 @@ test('hall and user search calls use the right paths, methods and bodies', async
   expect(fetch.mock.calls[3][1].method).toBe('DELETE');
   expect(fetch.mock.calls[3][1].headers['X-Quest-Board']).toBe('1');
 });
+
+test('recent events API only requests the local endpoint with explicit refresh',async()=>{
+ const fetch=mockFetch(200,{items:[]});await api.listRecentEvents('history',2,{refresh:true});
+ expect(fetch.mock.calls[0][0]).toBe('/api/recent-events?category=history&page=2&refresh=1');
+ expect(fetch.mock.calls[0][1].method).toBe('GET');
+});

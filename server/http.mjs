@@ -1,3 +1,4 @@
+import { createGiteaSource, GiteaError } from './gitea.mjs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { SourceError, errorInfo, statusFor } from './openproject/errors.mjs';
@@ -23,7 +24,7 @@ class HttpError extends Error {
 }
 
 // 路由表：[方法, 路徑樣式, 處理函式]；同一路徑有多個方法時，405 的 Allow 依此產生。
-function routes({ source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl }) {
+function routes({ recentEvents, source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl }) {
   async function requireMember(value) {
     const userId = parsePathId(value, 'userId');
     if (!(await hall.list()).some(member => member.userId === userId)) {
@@ -32,6 +33,22 @@ function routes({ source, quests, hall, todos, profiles, mode, dailyTargetHours,
     return userId;
   }
   return [
+    ['GET', /^\/api\/recent-events$/, async ({ url }) => {
+      const params = url.searchParams;
+      for (const key of params.keys()) {
+        if (!['category', 'page', 'refresh'].includes(key) || params.getAll(key).length !== 1) {
+          throw new HttpError(400, 'invalid_recent_events', '近期事件查詢參數不正確');
+        }
+      }
+      const category = params.get('category') ?? 'pending';
+      const rawPage = params.get('page') ?? '1';
+      const page = Number(rawPage);
+      if (!['pending', 'history'].includes(category) || !/^[1-9]\d*$/.test(rawPage) ||
+          !Number.isSafeInteger(page) || (params.has('refresh') && params.get('refresh') !== '1')) {
+        throw new HttpError(400, 'invalid_recent_events', '近期事件查詢參數不正確');
+      }
+      return { body: await recentEvents.list({ category, page, refresh: params.has('refresh') }) };
+    }],
     // 個人狀態不隨日期變動，也不需要讀取 OpenProject 工時。
     ['GET', /^\/api\/members$/, async () => ({ body: await hall.list() })],
     ['GET', /^\/api\/members\/([^/]+)\/profile$/, async ({ match }) => {
@@ -99,8 +116,8 @@ function routes({ source, quests, hall, todos, profiles, mode, dailyTargetHours,
   ];
 }
 
-export function createHandler({ source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl = null, staticFiles = {} }) {
-  const table = routes({ source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl });
+export function createHandler({ recentEvents = createGiteaSource(), source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl = null, staticFiles = {} }) {
+  const table = routes({ recentEvents, source, quests, hall, todos, profiles, mode, dailyTargetHours, leaveWorkPackageId, openProjectUrl });
   return async (req, res) => {
     try {
       await route(req, res, table, staticFiles);
@@ -215,6 +232,7 @@ function handleError(req, res, error) {
   if (error instanceof InputError) {
     return sendError(req, res, 400, { code: error.code, message: error.message, field: error.field });
   }
+  if (error instanceof GiteaError) return sendError(req, res, error.status, { code: error.code, message: error.message });
   if (error instanceof SourceError) return sendError(req, res, statusFor(error.code), errorInfo(error));
   if (error instanceof HallFullError) return sendError(req, res, 409, { code: error.code, message: error.message });
   if (error instanceof TodoNotFoundError) return sendError(req, res, 404, { code: error.code, message: error.message });

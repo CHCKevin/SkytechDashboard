@@ -175,3 +175,21 @@ test('live member profiles use the live file without reading OpenProject', async
     await assert.rejects(readFile(join(dataDir, 'demo-member-profiles.json')), { code: 'ENOENT' });
   });
 });
+
+test('demo assembles independent three-page recent events and ignores Gitea credentials',async()=>{
+ await runServer({mode:'demo',gitea:{baseUrl:'invalid',apiToken:'DEMO_ONLY_SENTINEL'}},async base=>{
+  for(const category of ['pending','history']){
+   const result=await (await fetch(`${base}/api/recent-events?category=${category}&page=3`)).json();
+   assert.equal(result.page,3);assert.ok(result.total>=21);assert.ok(result.items.length>0);
+  }
+  const config=await (await fetch(`${base}/api/config`)).json();
+  assert.equal(Object.hasOwn(config,'gitea'),false);
+ });
+});
+test('live starts without Gitea configuration and reports only recent events unavailable',async()=>{
+ await runServer({mode:'live',baseUrl:'https://op.example',apiToken:'FAKE_OP_TOKEN'},async base=>{
+  assert.equal((await fetch(`${base}/api/health`)).status,200);
+  const response=await fetch(`${base}/api/recent-events`);assert.equal(response.status,503);
+  assert.equal((await response.json()).error.code,'gitea_not_configured');
+ });
+});

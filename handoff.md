@@ -1,6 +1,6 @@
 # 任務布告欄 工作交接
 
-最後更新：2026-12-02（Asia/Taipei）
+最後更新：2026-12-03（Asia/Taipei）
 目前階段：
 - 第一階段（My time tracking 任務布告欄）已完成實作與驗證，並已合併到 `develop`（PR #1，分支 `feature/quest-board` 已刪除）。
 - 第二階段（公會大廳）已完成實作與驗證，已合併到 `develop`（PR #2）。
@@ -44,6 +44,8 @@
 | `mode` | `live` 或 `demo` |
 | `baseUrl` | OpenProject 位址（只取 origin） |
 | `apiToken` | 個人 API token；只存在伺服器端，不會傳給瀏覽器或寫入 log |
+| `gitea.baseUrl` | 選用 Gitea HTTP(S) origin，例如 `https://gitea.example`，不得含路徑、帳密、query 或 fragment |
+| `gitea.apiToken` | 選用來源 token，僅限伺服器；兩個 Gitea 欄位須同時設定。示例模式忽略此設定 |
 | `port` | 預設 4173 |
 | `dailyTargetHours` | 每日目標時數，預設 8 |
 | `leaveWorkPackageId` | 請假的 work package 編號，預設 200；大廳用它判定成員是否休息 |
@@ -52,9 +54,14 @@
 
 禁止把 token 寫進文件、commit 或對話輸出。
 
+## 近期事件
+
+第四頁籤彙整 Gitea token 可見儲存庫的 PR，分成待處理與已合併／已關閉，每頁 10 筆。完整讀取後依 updated_at 全域遞減排序，相同時間依 ID 遞減；兩類與所有分頁共用 30 秒快照。「重新整理」保留分類並回第一頁，強制重讀快照。未設定 Gitea 時其他功能照常運作；示例模式兩類各有 24 筆固定假資料，不連線 Gitea。設定、安全邊界與讀取上限見 [近期事件設定](docs/recent-events.md)。
+
 ## 架構重點
 
-- `server/openproject/client.mjs`：唯一持有 token 的模組。讀取限 `/api/v3`；寫入只允許工時的 POST/PATCH/DELETE 與 `/time_entries/form`，不跟隨重新導向、不自動重試。寫入成功但回應無法解讀時回報 `write_unconfirmed`。
+- `server/openproject/client.mjs`：唯一使用 OpenProject token 發送請求的模組。讀取限 `/api/v3`；寫入只允許工時的 POST/PATCH/DELETE 與 `/time_entries/form`，不跟隨重新導向、不自動重試。寫入成功但回應無法解讀時回報 `write_unconfirmed`。
+- `server/gitea.mjs`：使用獨立 Gitea token，固定同源唯讀 PR 搜尋、完整分頁與一致性驗證、全域排序及共同快照快取；錯誤訊息不包含上游本體或機密。
 - `server/time-tracking.mjs`（真實）與 `server/demo.mjs`（記憶體）實作同一個來源介面。
 - `server/http.mjs`：本機 JSON API。防護包括 Host 檢查、寫入需 `X-Quest-Board: 1`、Origin 白名單、拒絕 `Sec-Fetch-Site: cross-site`、只收 JSON 且上限 16KB，以及固定 CSP `default-src 'self'`。
 - 公會大廳（只讀取 OpenProject）：
@@ -69,7 +76,7 @@
 - `web/`：Svelte 5 + Vite。`web/src/lib/api.js` 是唯一呼叫 `/api` 的模組。元件不得使用 inline style、`style:` 或 `transition:`（會違反 CSP）。
 - 公會成員：`GuildMembersTab.svelte` 讀 `GET /api/members` 的大廳共用名單，不讀工時。`GET/PATCH /api/members/:id/profile` 以成員 ID 保存九項 `levels`（null 未評估，整數 0～6 為 L0～L6）與純文字 `note`（最多 4000 字）。`server/member-profiles.mjs` 存 `member-profiles.json`／`demo-member-profiles.json`，沿用 `dataDir` 與序列化寫檔；離開大廳保留資料，重新加入相同 ID 可恢復。
 - 成員畫面：`lib/portrait.js` 的 `portraitFor(userId, direction=0)` 經 `art/assets/paper-doll.js` 依原造型產生 64×96 八方向角色；`MemberPortrait.svelte` 提供水平拖曳及左／右／正面按鈕，切換成員重設方向，旋轉不寫入個人資料。`lib/abilities.js` 保存參考 Excel 的九面向、七等級與 63 格原文，執行時不讀 Excel，也不匯入原表人名與評分。`AbilityRadar` 點擊開啟能力矩陣；`MemberNotes` 提供註記編輯，未儲存內容切換保護仍保留。
-- 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱佔位。公會成員不顯示日期及日期切換按鈕，但使用 `visibility: hidden` 保留整列空間，並加 `inert`／`aria-hidden` 避免操作不可見控制項；不要條件刪除或用 `display: none` 造成移位。頁籤專屬操作放在內容區。持續規則記錄在 `web/src/AGENTS.md`。
+- 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱佔位。公會成員與近期事件不顯示日期及日期切換按鈕，但使用 `visibility: hidden` 保留整列空間，並加 `inert`／`aria-hidden` 避免操作不可見控制項；不要條件刪除或用 `display: none` 造成移位。頁籤專屬操作放在內容區。持續規則記錄在 `web/src/AGENTS.md`。
 - 精細角色修訂（2026-12-02）：使用者確認參考經典《仙境傳說》的約三頭身全身站姿。`portrait.js` 已改為獨立繪製站姿，收窄頭肩、延長雙腿、手臂下垂、柔和大眼與成組髮束，頭飾遮住髮頂；原大廳角色保持坐姿。`node tools/art/portrait-preview.mjs` 可產生涵蓋五種髮型／六種頭飾的十人對照樣本（`art-out/portrait-comparison.png`）；可選第一個參數傳入舊版 portrait module 產生上舊下新的對照。圖像已實際檢視；本次相關 30 項前端測試與正式建置通過。
 - 八方向預覽：`node tools/art/portrait-preview.mjs --directions` 產生十位成員 × 八方向的 `art-out/portrait-directions.png`。2D／3D 比較展示可直接開啟 `docs/demos/avatar-rotation-demos.html`，操作及保留說明見同目錄 README。正式程式不載入 3D 繪製程式或新增 3D 套件。
 - 八方向頭部修正：斜前臉採近側較大、遠側較窄的眼睛及專用臉頰／瀏海，側臉收短鼻尖、修順額頭／下巴並補上耳朵與鬢角，左側對稱處理。帽體繪製前先移除覆蓋範圍的髮型及頭皮輪廓，避免 cap／helmet／wizard／hood 穿髮；鐵盔開口補上額頭底色，避免透明缺口。512 項測試及建置通過，已檢視頭部對照並在實際示例頁面確認四個方向顯示正常。
