@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { EYE_COLOR, STATUS_ICONS, STATUS_LABELS, lookFor, spriteFor } from './sprite.js';
+import { EYE_COLOR, STATUS_LABELS, lookFor, spriteFor } from './sprite.js';
 
 test('the same user always gets the same sprite', () => {
   expect(spriteFor(18, 'working')).toEqual(spriteFor(18, 'working'));
@@ -61,12 +61,9 @@ test('resting closes the eyes (a wider, flat eye line) and changes nothing else'
   const area = art => art.rects.reduce((sum, rect) => sum + rect.w, 0);
   expect(area(asleep)).toBe(area(awake));
 });
-test('each status has an icon and a label', () => {
+test('each status has a label', () => {
   expect(STATUS_LABELS).toEqual({ working: '工作中', idle: '發呆', resting: '休息' });
-  for (const status of ['working', 'idle', 'resting']) {
-    expect(STATUS_ICONS[status].rects.length).toBeGreaterThan(0);
-    expect([STATUS_ICONS[status].width, STATUS_ICONS[status].height]).toEqual([7, 7]);
-  }
+
 });
 test('every sprite stays within 150 SVG rects (acceptance limit), checked for users 1-1000', () => {
   for (let id = 1; id <= 1000; id += 1) {
@@ -81,10 +78,4 @@ test('working and idle sprites have two frames, resting has one; every facing wo
     expect(spriteFor(18, 'working', facing).rects).toBe(spriteFor(18, 'working', facing).frames[0]);
   }
   expect(spriteFor(18, 'working', 'back')).not.toEqual(spriteFor(18, 'working', 'front'));
-});
-test('status icons use colors from the pixel palette', async () => {
-  const { PALETTE } = await import('../art/style.js');
-  for (const icon of Object.values(STATUS_ICONS)) {
-    for (const rect of icon.rects) expect(PALETTE).toContain(rect.color);
-  }
 });

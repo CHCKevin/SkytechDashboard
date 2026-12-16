@@ -156,13 +156,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .member:hover .sprite { transform: translateY(calc(var(--px) * -1)); }
 .member[aria-pressed='true'] { outline: 3px solid var(--brass); outline-offset: 2px; }
 /* 狀態圖示在頭頂正上方（角色圖第 0 列是空的），與名牌都在桌子之上，才不會被桌子擋住。 */
-.member .status-icon { position: absolute; top: calc(var(--px) * 1 - 22px); left: 50%; z-index: 2; transform: translateX(-50%); }
+.member .status-icon { position: absolute; top: calc(var(--px) * 1 - 24px); left: 50%; z-index: 2; transform: translateX(-50%); }
 /* 工作桌的兩個座位只隔 16 格，名牌放不下，所以只在指向、鍵盤聚焦或選取時顯示；全名在按鈕的無障礙名稱與右側名單。 */
-.member-name { display: none; position: absolute; top: calc(100% - var(--px) * 3); left: 50%; z-index: 3; transform: translateX(-50%); padding: 0 3px; white-space: nowrap; line-height: 1.25; background: var(--paper); border: 2px solid var(--ink); }
+.member-name { pointer-events: none; display: none; position: absolute; top: calc(100% - var(--px) * 3); left: 50%; z-index: 3; transform: translateX(-50%); padding: 0 3px; white-space: nowrap; line-height: 1.25; background: var(--paper); border: 2px solid var(--ink); }
+.member:hover .member-name, .member:focus-visible .member-name { z-index: 5; }
 .member:hover .member-name, .member:focus-visible .member-name, .member[aria-pressed='true'] .member-name { display: block; }
 .sprite { width: 48px; height: 72px; display: block; }
 .sprite-small { width: 32px; height: 48px; display: block; flex: none; }
-.status-icon { width: 22px; height: 22px; display: block; padding: 2px; background: var(--paper); border: 2px solid var(--ink); }
+.status-icon { width: 24px; height: 24px; display: block; pointer-events: none; }
 /* 角色動畫：兩幀輪流顯示。step-end 讓每段 keyframe 維持起點的值，visibility 才會真的切換。
    時間與 web/src/art/assets/character.js 的 ANIMATIONS 相同：工作中每幀 300ms、發呆每幀 700ms。 */
 .sprite .frame-1 { visibility: hidden; }

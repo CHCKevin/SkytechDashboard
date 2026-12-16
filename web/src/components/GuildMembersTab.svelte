@@ -1,9 +1,8 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
   import * as api from '../lib/api.js';
-  import { spriteFor } from '../lib/sprite.js';
   import MemberPortrait from './MemberPortrait.svelte';
-  import PixelArt from './PixelArt.svelte';
+  import GuildCharacter from './GuildCharacter.svelte';
   import AbilityRadar from './AbilityRadar.svelte';
   import AbilityDialog from './AbilityDialog.svelte';
   import MemberNotes from './MemberNotes.svelte';
@@ -149,7 +148,7 @@
       <ul class="roster">
         {#each members as member (member.userId)}
           <li><button type="button" class="roster-row member-select" aria-label={`選擇${member.name}`} aria-pressed={selectedId === member.userId} disabled={busy || loading} onclick={() => select(member.userId)}>
-            <PixelArt art={spriteFor(member.userId)} class="sprite-small" />
+            <GuildCharacter userId={member.userId} bust class="sprite-small" />
             <span class="roster-name">{member.name}<small>冒險者 #{member.userId}</small></span>
             <span aria-hidden="true">{selectedId === member.userId ? '◆' : '›'}</span>
           </button></li>

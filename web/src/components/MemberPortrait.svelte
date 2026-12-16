@@ -1,7 +1,9 @@
 <script>
+  import { styleName } from '../lib/costume.js';
   import { onDestroy } from 'svelte';
-  import { DIRECTION_LABELS, portraitFor } from '../lib/portrait.js';
-  import PixelArt from './PixelArt.svelte';
+  import { DIRECTION_LABELS } from '../lib/portrait.js';
+  import Character from './GuildCharacter.svelte';
+  import { appearance, count, defaults, parts, saveAppearance, wardrobe } from '../lib/appearance.js';
 
   let { userId, name } = $props();
   let angle = $state(0);
@@ -9,7 +11,9 @@
   let capture = null;
   const normalized = value => ((value % 360) + 360) % 360;
   const direction = $derived(Math.round(normalized(angle) / 45) % 8);
-  const art = $derived(portraitFor(userId, direction));
+  const look = $derived(appearance(userId, $wardrobe));
+  let saved = $state(true);
+  function apply(next) { saved = saveAppearance(userId, next); }
 
   // When reused for another member, start from the front. Rotation is UI state only.
   $effect(() => { userId; angle = 0; stop(); });
@@ -39,7 +43,7 @@
 <div class="portrait-viewer">
   <div class="portrait-frame portrait-viewport" class:portrait-dragging={dragging} role="group" aria-label={`拖曳旋轉${name}的角色`}
     onpointerdown={start} onpointermove={move} onpointerup={stop} onpointercancel={stop} onlostpointercapture={stop}>
-    <PixelArt {art} class="member-portrait" />
+    <Character {userId} {direction} class="member-portrait" />
   </div>
   <div class="portrait-controls" role="group" aria-label="角色旋轉控制">
     <button type="button" class="btn" aria-label="向左旋轉角色" onclick={() => turn(-1)}>◀</button>
@@ -47,4 +51,30 @@
     <button type="button" class="btn" aria-label="向右旋轉角色" onclick={() => turn(1)}>▶</button>
   </div>
   <p class="hint portrait-facing"><span role="status" aria-label="角色朝向" aria-live="polite">{DIRECTION_LABELS[direction]}</span><span aria-hidden="true"> · </span>左右拖曳旋轉</p>
+  <details>
+    <summary>調整外觀</summary>
+    <p class="hint">{saved ? '變更自動儲存在此瀏覽器' : '無法儲存，僅本次有效'}</p>
+    {#each ['款式', '配色'] as group}
+    <fieldset>
+    <legend>{group}</legend>
+    {#each Object.entries(parts).filter(([k]) => (k === 'hat' || k.endsWith('Style')) === (group === '款式')) as [key, label]}
+      <label>{label}
+        <select value={look[key]} onchange={event => apply({ ...look, [key]: Number(event.currentTarget.value) })}>
+          {#each Array(count(key)) as _, i}
+            <option value={i}>{key === 'hat' ? (i ? '造型 ' + i : '不戴頭飾') : key.endsWith('Style') ? styleName(key.slice(0,-5), i) : '色號 ' + (i + 1)}</option>
+          {/each}
+        </select>
+      </label>
+    {/each}
+    </fieldset>
+    {/each}
+    <button class="btn" type="button" onclick={() => apply(defaults(userId))}>還原預設外觀</button>
+  </details>
 </div>
+
+<style>
+  summary { cursor: pointer; margin: 8px; }
+  fieldset { min-width: 0; margin: 8px 0; padding: 6px; border: 1px solid var(--wood); }
+  label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  select { max-width: 65%; font: inherit; font-size: 14px; background: var(--paper); color: var(--ink); border: 2px solid var(--wood); }
+</style>
