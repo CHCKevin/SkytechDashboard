@@ -10,18 +10,18 @@ const facing = () => screen.getByRole('status', { name: '角色朝向' }).textCo
 
 test('left/right controls wrap eight directions and front reset restores the same artwork', async () => {
   const { container } = render(MemberPortrait, { userId: 7, name: '小華' });
-  const front = container.querySelector('svg').innerHTML;
+  const front = container.querySelector('canvas').dataset.direction;
   expect(facing()).toBe('正面');
   await userEvent.click(turnLeft());
   expect(facing()).toBe('左前');
-  expect(container.querySelector('svg').innerHTML).not.toBe(front);
+  expect(container.querySelector('canvas').dataset.direction).not.toBe(front);
   await userEvent.click(turnRight());
   expect(facing()).toBe('正面');
   for (let index = 0; index < 4; index++) await userEvent.click(turnRight());
   expect(facing()).toBe('背面');
   await userEvent.click(screen.getByRole('button', { name: '角色回到正面' }));
   expect(facing()).toBe('正面');
-  expect(container.querySelector('svg').innerHTML).toBe(front);
+  expect(container.querySelector('canvas').dataset.direction).toBe(front);
 });
 
 test('horizontal drag captures pointer and continues outside the stage, then stops on release', async () => {

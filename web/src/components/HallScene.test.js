@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import HallScene from './HallScene.svelte';
 import { SEAT_IDS } from '../lib/seats.js';
-import { spriteFor } from '../lib/sprite.js';
+
 
 const members = [
   { userId: 11, name: '公會 - 劍士 小華', status: 'resting' },
@@ -35,9 +35,12 @@ test('the name tag shows the short name', () => {
 test('each member has a sprite and a status icon', () => {
   render(HallScene, { members, onselect: vi.fn() });
   for (const button of screen.getAllByRole('button')) {
-    expect(button.querySelectorAll('svg')).toHaveLength(2);
-    expect(button.querySelector('svg.sprite rect')).toBeTruthy();
-    expect(button.querySelector('svg.status-icon rect')).toBeTruthy();
+    expect(button.querySelectorAll(':scope > svg')).toHaveLength(1);
+    expect(button.querySelector('canvas.sprite')).toBeTruthy();
+    const icon = button.querySelector('svg.status-icon');
+    expect(icon.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.dataset.status).toBe(members.find(m => button.getAttribute('aria-label').startsWith(m.name)).status);
   }
 });
 test('clicking a member selects them', async () => {
@@ -65,7 +68,7 @@ test('the scene uses no inline styles (CSP)', () => {
 test('layers stack as background, then each row of members followed by the tables in front of that row', () => {
   const { container } = render(HallScene, { members, onselect: vi.fn() });
   const scene = container.querySelector('.scene');
-  const order = [...scene.children].map(node => (node.matches('svg')
+  const order = [...scene.children].map(node => (node.matches('.scene-layer')
     ? (node.classList.contains('scene-front') ? 'front' : 'background')
     : node.getAttribute('data-seat')));
   expect(order[0]).toBe('background');
@@ -77,18 +80,18 @@ test('layers stack as background, then each row of members followed by the table
   expect(first).toBeLessThan(order.indexOf('desk-13'));
   expect(second).toBeGreaterThan(order.indexOf('desk-8'));
   expect(second).toBeLessThan(order.indexOf('desk-17'));
-  for (const layer of scene.querySelectorAll(':scope > svg')) expect(layer.getAttribute('aria-hidden')).toBe('true');
+  for (const layer of scene.querySelectorAll(':scope > .scene-layer')) expect(layer.getAttribute('aria-hidden')).toBe('true');
 });
 test('members face the way their seat faces and are animated by status', () => {
   render(HallScene, { members, onselect: vi.fn() });
   // 發呆的志豪坐吧檯（面向吧檯，畫背面）；工作中的怡君坐桌後（正面）。
-  const idleSprite = screen.getByRole('button', { name: /志豪/ }).querySelector('svg.sprite');
-  expect(idleSprite.querySelectorAll('g.frame')).toHaveLength(2);
-  expect(idleSprite.querySelectorAll('g.frame-0 rect')).toHaveLength(spriteFor(13, 'idle', 'back').frames[0].length);
+  const idleSprite = screen.getByRole('button', { name: /志豪/ }).querySelector('canvas.sprite');
+  expect(idleSprite.dataset.status).toBe('idle');
+  expect(idleSprite.getAttribute('data-facing')).toBe('back');
   expect(idleSprite.getAttribute('class')).toMatch(/anim-idle/);
-  const workSprite = screen.getByRole('button', { name: /怡君/ }).querySelector('svg.sprite');
-  expect(workSprite.querySelectorAll('g.frame-0 rect')).toHaveLength(spriteFor(12, 'working', 'front').frames[0].length);
-  // 休息只有一幀，不用 g.frame。
-  const restSprite = screen.getByRole('button', { name: /小華/ }).querySelector('svg.sprite');
-  expect(restSprite.querySelectorAll('g.frame')).toHaveLength(0);
+  const workSprite = screen.getByRole('button', { name: /怡君/ }).querySelector('canvas.sprite');
+  expect(workSprite.getAttribute('data-facing')).toBe('front');
+  // 休息只有一幀，不用 .frame。
+  const restSprite = screen.getByRole('button', { name: /小華/ }).querySelector('canvas.sprite');
+  expect(restSprite.dataset.status).toBe('resting');
 });

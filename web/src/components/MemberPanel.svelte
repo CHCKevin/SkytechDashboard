@@ -4,8 +4,8 @@
   import EntryTitle from './EntryTitle.svelte';
   import { shortName } from '../lib/names.js';
   import { HALL_CAPACITY } from '../lib/seats.js';
-  import { STATUS_LABELS, spriteFor } from '../lib/sprite.js';
-  import PixelArt from './PixelArt.svelte';
+  import { STATUS_LABELS } from '../lib/sprite.js';
+  import GuildCharacter from './GuildCharacter.svelte';
 
   // 大廳右側面板：沒選人時是成員名單，選了人就是他當日的工時（唯讀）。
   let {
@@ -20,7 +20,7 @@
     <h2 id="hall-panel-title" class="board-title">🛡 {shortName(selected.name)}</h2>
     <div class="parchment">
       <div class="member-head">
-        <PixelArt art={spriteFor(selected.userId, selected.status)} class="sprite" />
+        <GuildCharacter userId={selected.userId} bust class="sprite" />
         <div>
           <p class="member-full">{selected.name}</p>
           <p class="hint">{STATUS_LABELS[selected.status]} · {formatDay(date)}</p>
@@ -61,7 +61,7 @@
         {#each members as member (member.userId)}
           <li>
             <button type="button" class="roster-row" onclick={() => onselect(member.userId)}>
-              <PixelArt art={spriteFor(member.userId, member.status)} class="sprite-small" />
+              <GuildCharacter userId={member.userId} bust class="sprite-small" />
               <span class="roster-name">{shortName(member.name)}</span>
               <span>{STATUS_LABELS[member.status]}</span>
               <b>{member.totalHours}h</b>
