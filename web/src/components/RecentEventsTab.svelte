@@ -2,7 +2,9 @@
   import { useOffice } from '../lib/theme.js';
   const office = useOffice();
   import { onMount, onDestroy } from 'svelte';
-  import { listRecentEvents } from '../lib/api.js';
+  import { createReviewPages } from '../lib/reviewPages.js';
+  let { pages = createReviewPages() } = $props();
+  let prefetchTimer;
   let category = $state('pending');
   let page = $state(1);
   let result = $state(null);
@@ -16,9 +18,10 @@
     const current = ++generation;
     loading = true;
     error = '';
-    result = null;
+    clearTimeout(prefetchTimer);
+    result = adjusted ? null : pages.peek(category, page);
     try {
-      const response = await listRecentEvents(category, page, { refresh });
+      const response = await pages.read(category, page, refresh);
       if (current !== generation) return;
       if (!adjusted && response.totalPages > 0 && page > response.totalPages) {
         page = response.totalPages;
@@ -26,8 +29,18 @@
       }
       if (response.total === 0) page = 1;
       result = response;
+      prefetchTimer = setTimeout(async () => {
+        if (document.hidden) return;
+        if (page < response.totalPages) await pages.warm(category, page + 1);
+        if (current === generation && category === 'pending' && page === 1 && !document.hidden) {
+          pages.warm('history', 1);
+        }
+      }, 350);
     } catch (failure) {
-      if (current === generation) error = failure.message;
+      if (current === generation) {
+        result = null;
+        error = failure.message;
+      }
     } finally {
       if (current === generation) loading = false;
     }
@@ -40,8 +53,15 @@
   }
   function turn(next) { page = next; load(); }
   function refresh() { page = 1; load(true); }
-  onMount(() => { load(); });
-  onDestroy(() => { generation++; });
+  onMount(() => {
+    load();
+    const resume = () => {
+      if (!document.hidden && !loading && !error) load();
+    };
+    document.addEventListener('visibilitychange', resume);
+    return () => document.removeEventListener('visibilitychange', resume);
+  });
+  onDestroy(() => { generation++; clearTimeout(prefetchTimer); });
 </script>
 
 <section class="parchment recent-events" aria-label={$office ? 'PR 審核' : '任務審核'}>
@@ -50,9 +70,9 @@
       <button role="tab" class="btn" aria-selected={category === 'pending'} onclick={() => select('pending')}>待處理</button>
       <button role="tab" class="btn" aria-selected={category === 'history'} onclick={() => select('history')}>已合併／已關閉</button>
     </div>
-    <button class="btn" onclick={refresh} disabled={loading}>重新整理</button>
+    <button class="btn" onclick={refresh} disabled={loading}>{loading && result ? '更新中…' : '重新整理'}</button>
   </div>
-  {#if loading}
+  {#if loading && !result}
     <p role="status">{$office ? '讀取 PR 審核中…' : '讀取任務審核中…'}</p>
   {:else if error}
     <p role="alert">{error}</p>

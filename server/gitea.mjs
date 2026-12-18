@@ -62,8 +62,7 @@ export function createGiteaSource({
   requestTimeoutMs = 10000, operationTimeoutMs = 35000, maxPages = 200, maxRequests = 2500,
 } = {}) {
   const transport = createGiteaTransport({ baseUrl, apiToken, fetchImpl, requestTimeoutMs, operationTimeoutMs, maxRequests, error: code => new GiteaError(code) });
-  let snapshot;
-  let snapshotFlight;
+  const snapshots = { pending: {}, history: {} };
   let userCache;
   let userFlight;
   let requestedCache;
@@ -157,14 +156,14 @@ export function createGiteaSource({
     }
   }
   async function reviews(path, budget) {
-    // Gitea paginates before hiding other users' drafts. limit=1 has a known
-    // effective capacity even when server limits differ; total counts hidden rows.
-    const first = await array(path, {page:'1',limit:'1'}, budget);
+    const first = await array(path, {page:'1',limit:'50'}, budget);
     const count = total(first.headers);
     if (count > maxPages) fail('gitea_limit');
-    if (first.data.length > 1 || first.data.length > count) fail('gitea_changed');
-    const rows = [...first.data];
-    for (let page = 2; page <= count; page++) {
+    if (first.data.length > 50 || first.data.length > count) fail('gitea_changed');
+    // A short batch can mean hidden drafts or a server-side cap. Only a
+    // complete batch is safe; otherwise read every slot at known capacity.
+    const rows = first.data.length === count ? first.data : [];
+    for (let page = 1; first.data.length !== count && page <= count; page++) {
       const result = await array(path, {page:String(page),limit:'1'}, budget);
       if (total(result.headers) !== count || result.data.length > 1) fail('gitea_changed');
       rows.push(...result.data);
@@ -229,15 +228,19 @@ export function createGiteaSource({
       pruneSummaries();
       const budget = transport.operation();
       try {
-        if (!snapshotFlight && (refresh || !fresh(snapshot))) {
-          snapshot = null;
-          if (refresh) requestedCache = null;
-          snapshotFlight = search(budget).then(items => {
-            snapshot = { items, time: now(), fetchedAt: new Date(now()).toISOString() };
-            return snapshot;
-          }).finally(() => { snapshotFlight = null; });
+        const slot = snapshots[category];
+        if (refresh) {
+          requestedCache = null;
+          snapshots.pending.value = snapshots.history.value = null;
         }
-        const value = snapshotFlight ? await snapshotFlight : snapshot;
+        if (!slot.flight && !fresh(slot.value)) {
+          const state = category === 'pending' ? 'open' : 'closed';
+          slot.flight = search(budget, { state }).then(items => {
+            slot.value = { items, time: now(), fetchedAt: new Date(now()).toISOString() };
+            return slot.value;
+          }).finally(() => { slot.flight = null; });
+        }
+        const value = slot.flight ? await slot.flight : slot.value;
         const result = pageSnapshot(value.items, value.fetchedAt, { category, page });
         if (!result.items.length) return result;
         const user = await me(budget);
