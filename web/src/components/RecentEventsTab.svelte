@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { onMount, onDestroy } from 'svelte';
   import { listRecentEvents } from '../lib/api.js';
   let category = $state('pending');
@@ -42,7 +44,7 @@
   onDestroy(() => { generation++; });
 </script>
 
-<section class="parchment recent-events" aria-label="任務審核">
+<section class="parchment recent-events" aria-label={$office ? 'PR 審核' : '任務審核'}>
   <div class="events-toolbar">
     <div role="tablist" aria-label="審核分類" class="events-tabs">
       <button role="tab" class="btn" aria-selected={category === 'pending'} onclick={() => select('pending')}>待處理</button>
@@ -51,12 +53,12 @@
     <button class="btn" onclick={refresh} disabled={loading}>重新整理</button>
   </div>
   {#if loading}
-    <p role="status">讀取任務審核中…</p>
+    <p role="status">{$office ? '讀取 PR 審核中…' : '讀取任務審核中…'}</p>
   {:else if error}
     <p role="alert">{error}</p>
     <button class="btn" onclick={() => load()}>重試</button>
   {:else if result && result.total === 0}
-    <p>目前沒有任務審核</p>
+    <p>{$office ? '目前沒有 PR 審核' : '目前沒有任務審核'}</p>
   {:else if result}
     <table>
       <thead><tr><th>標題</th><th>提交人員</th><th>狀態</th></tr></thead>
@@ -79,7 +81,7 @@
       </tbody>
     </table>
   {/if}
-  <nav class="events-pagination" aria-label="任務審核分頁">
+  <nav class="events-pagination" aria-label={$office ? 'PR 審核分頁' : '任務審核分頁'}>
     <button class="btn" disabled={loading || !result || page <= 1} onclick={() => turn(page - 1)}>上一頁</button>
     {#if result && result.total > 0}<span>第 {page} / {result.totalPages} 頁 · 共 {result.total} 筆</span>{/if}
     <button class="btn" disabled={loading || !result || page >= result.totalPages} onclick={() => turn(page + 1)}>下一頁</button>

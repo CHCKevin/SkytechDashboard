@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { ABILITIES } from '../lib/abilities.js';
   let { levels, onedit } = $props();
   const point = (index, radius) => {
@@ -18,8 +20,8 @@
 </script>
 
 <div class="ability-card">
-  <div class="profile-section-head"><h3>九大能力</h3><span>已評估 {count} / 9</span></div>
-  <button type="button" class="radar-button" onclick={onedit} aria-label="編輯能力評估，開啟能力說明表格">
+  <div class="profile-section-head"><h3>{$office ? '技能評估' : '九大能力'}</h3><span>已評估 {count} / 9</span></div>
+  <button type="button" class="radar-button" onclick={onedit} aria-label={$office ? '編輯技能評估，開啟技能說明表格' : '編輯能力評估，開啟能力說明表格'}>
     <svg viewBox="0 0 400 378" class="ability-radar" aria-hidden="true">
       {#each [1, 2, 3, 4, 5, 6] as level}
         <polygon points={ring(level * 19)} class="radar-grid" />
@@ -41,10 +43,10 @@
         {/if}
       {/each}
     </svg>
-    <span class="radar-edit-label">✎ 點擊編輯能力 · L0–L6</span>
+    <span class="radar-edit-label">{$office ? '編輯技能' : '✎ 點擊編輯能力'} · L0–L6</span>
   </button>
-  {#if count === 0}<p class="hint">尚未評估，點選圖表設定能力</p>
-  {:else if !complete}<p class="hint">完成九項評估後顯示完整能力輪廓</p>{/if}
+  {#if count === 0}<p class="hint">尚未評估，點選圖表設定{$office ? '技能' : '能力'}</p>
+  {:else if !complete}<p class="hint">完成九項評估後顯示完整{$office ? '技能' : '能力'}輪廓</p>{/if}
   <ul class="sr-only">
     {#each ABILITIES as ability, index}<li>{ability.name}：{levels[index] === null ? '尚未評估' : `等級 ${levels[index]}`}</li>{/each}
   </ul>

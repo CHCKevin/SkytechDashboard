@@ -1,12 +1,14 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { addDays, formatDay, todayLocal } from '../lib/dates.js';
 
-  let { date, me, tab, onchange, ontab } = $props();
-  const TABS = [['quests', '任務欄'], ['hall', '公會大廳'], ['members', '公會成員'], ['events', '任務審核']];
+  let { date, me, tab, onchange, ontab, switching, ontoggle } = $props();
+  const TABS = $derived($office ? [['quests', '工時填報'], ['hall', '團隊辦公室'], ['members', '團隊成員'], ['events', 'PR 審核']] : [['quests', '任務欄'], ['hall', '公會大廳'], ['members', '公會成員'], ['events', '任務審核']]);
 </script>
 
 <header class="topbar">
-  <h1 class="guild">⚔ 冒險者工時公會</h1>
+  <h1 class="guild">{$office ? '團隊工時看板' : '⚔ 冒險者工時公會'}</h1>
   <div class="tabs" role="tablist" aria-label="頁籤">
     {#each TABS as [id, label] (id)}
       <button class="tab" role="tab" aria-selected={tab === id} onclick={() => ontab(id)}>{label}</button>
@@ -19,5 +21,9 @@
     <button class="btn" aria-label="後一天" onclick={() => onchange(addDays(date, 1))}>▶</button>
     <button class="btn" disabled={date === todayLocal()} onclick={() => onchange(todayLocal())}>今天</button>
   </nav>
-  <span>冒險者：{me?.name ?? '…'}</span>
+  <div class="account">
+    <span>{$office ? '使用者' : '冒險者'}：{me?.name ?? '…'}</span>
+    <button type="button" class="btn theme-switch" aria-busy={switching} aria-disabled={switching}
+      onclick={ontoggle}>{$office ? '切換至公會' : '切換至辦公室'}</button>
+  </div>
 </header>

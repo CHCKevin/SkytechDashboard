@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { listActivities } from '../lib/api.js';
   import WorkPackageSearch from './WorkPackageSearch.svelte';
 
@@ -43,8 +45,8 @@
 <div class="overlay">
   <div class="dialog parchment" role="dialog" aria-modal="true" aria-labelledby="pin-title">
     <form onsubmit={submit}>
-      <h2 id="pin-title">📌 釘上常駐任務</h2>
-      <WorkPackageSearch label="搜尋要釘上的 work package" delay={searchDelay} onselect={choose} />
+      <h2 id="pin-title">{$office ? '新增常用工作' : '📌 釘上常駐任務'}</h2>
+      <WorkPackageSearch label={$office ? '搜尋常用工作' : '搜尋要釘上的 work package'} delay={searchDelay} onselect={choose} />
       {#if workPackage}
         <p>#{workPackage.id} {workPackage.subject}</p>
         {#if activities === null}
@@ -64,7 +66,7 @@
       {#if error}<p class="hint error" role="alert">{error}</p>{/if}
       <div class="actions">
         <button type="button" class="btn" disabled={pending} onclick={oncancel}>取消</button>
-        <button type="submit" class="btn btn-primary" disabled={!workPackage || activities === null || pending}>釘上布告欄</button>
+        <button type="submit" class="btn btn-primary" disabled={!workPackage || activities === null || pending}>{$office ? '新增常用工作' : '釘上布告欄'}</button>
       </div>
     </form>
   </div>

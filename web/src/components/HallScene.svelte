@@ -1,5 +1,9 @@
 <script>
-  import hall from '../art/hall-c3.png';
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
+  import { officeStatus } from '../lib/theme.js';
+  import officeRoom from '../art/office.png';
+  import guildRoom from '../art/hall-c3.png';
   import { shortName } from '../lib/names.js';
   import { SEAT_GROUPS, SEAT_SPOTS, assignSeats } from '../lib/seats.js';
   import { STATUS_LABELS } from '../lib/sprite.js';
@@ -11,6 +15,7 @@
   // 畫面由下往上疊：背景（地板、牆、吧檯、椅子、沙發）→ 每一排的角色 → 該排的桌子 → 下一排……
   // 動畫：工作中、發呆兩幀輪流（pixel.css 的 anim-*）；delay-* 讓大家不要同步晃動。
   let { members, selectedId = null, onselect } = $props();
+  const hall = $derived($office ? officeRoom : guildRoom);
   const seats = $derived(assignSeats(members));
 
 </script>
@@ -20,7 +25,7 @@
   <div class="seat" data-seat={id}>
     {#if member}
       <button type="button" class="member" aria-pressed={member.userId === selectedId}
-        aria-label={`${member.name}：${STATUS_LABELS[member.status]}`} onclick={() => onselect(member.userId)}>
+        aria-label={`${member.name}：${($office ? officeStatus : STATUS_LABELS)[member.status]}`} onclick={() => onselect(member.userId)}>
         <StatusIcon status={member.status} userId={member.userId} />
         <GuildCharacter userId={member.userId} status={member.status} facing={SEAT_SPOTS[id].facing}
           class={`sprite anim-${member.status} delay-${member.userId % 3}`} />
@@ -30,15 +35,15 @@
   </div>
 {/snippet}
 
-<section class="scene" aria-label="公會大廳">
+<section class="scene" aria-label={$office ? '團隊辦公室' : '公會大廳'}>
   <img src={hall} alt="" aria-hidden="true" class="scene-layer" />
   {#each SEAT_GROUPS as group (group.name)}
     {#each group.seats as id (id)}{@render seat(id)}{/each}
     {#if group.tables}
       <svg class="scene-layer scene-front" viewBox="0 0 660 480" aria-hidden="true">
-        {#each [62, 231] as x}
-          {@const y = group.tables === 'upper' ? 200 : 332}
-          <svg {x} {y} width="94" height="52" viewBox={x + ' ' + y + ' 94 52'} overflow="hidden">
+        {#each $office ? [56, 229] : [62, 231] as x}
+          {@const y = group.tables === 'upper' ? ($office ? 197 : 200) : ($office ? 330 : 332)}
+          <svg {x} {y} width={$office ? 100 : 94} height={$office ? 60 : 52} viewBox={x + ' ' + y + ($office ? ' 100 60' : ' 94 52')} overflow="hidden">
             <image href={hall} width="660" height="480" />
           </svg>
         {/each}

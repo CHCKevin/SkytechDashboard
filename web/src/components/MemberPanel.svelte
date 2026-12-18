@@ -1,4 +1,7 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
+  import { officeStatus } from '../lib/theme.js';
   import { formatDay } from '../lib/dates.js';
   import { entryMeta } from '../lib/entries.js';
   import EntryTitle from './EntryTitle.svelte';
@@ -17,13 +20,13 @@
 
 <section aria-labelledby="hall-panel-title">
   {#if selected}
-    <h2 id="hall-panel-title" class="board-title">🛡 {shortName(selected.name)}</h2>
+    <h2 id="hall-panel-title" class="board-title">{$office ? '' : '🛡 '}{shortName(selected.name)}</h2>
     <div class="parchment">
       <div class="member-head">
         <GuildCharacter userId={selected.userId} bust class="sprite" />
         <div>
           <p class="member-full">{selected.name}</p>
-          <p class="hint">{STATUS_LABELS[selected.status]} · {formatDay(date)}</p>
+          <p class="hint">{($office ? officeStatus : STATUS_LABELS)[selected.status]} · {formatDay(date)}</p>
         </div>
       </div>
       {#if !selected.entries.length}
@@ -42,20 +45,20 @@
       </ul>
       <div class="total"><span>合計</span><b>{selected.totalHours}h</b></div>
       <div class="actions">
-        <button type="button" class="btn" onclick={() => onremove(selected)}>請離大廳</button>
+        <button type="button" class="btn" onclick={() => onremove(selected)}>{$office ? '從團隊移除' : '請離大廳'}</button>
         <button type="button" class="btn btn-primary" onclick={onback}>返回</button>
       </div>
       {@render footer()}
     </div>
   {:else}
-    <h2 id="hall-panel-title" class="board-title">🍺 公會成員 {members.length} / {HALL_CAPACITY}</h2>
+    <h2 id="hall-panel-title" class="board-title">{$office ? '團隊成員' : '🍺 公會成員'} {members.length} / {HALL_CAPACITY}</h2>
     <div class="parchment">
       {#if loading}
         <p class="empty">讀取中…</p>
       {:else if loadError}
         <p class="hint error" role="alert">{loadError}</p>
       {:else if !members.length}
-        <p class="empty">大廳還沒有成員，先招募幾位吧</p>
+        <p class="empty">{$office ? '尚未加入團隊成員' : '大廳還沒有成員，先招募幾位吧'}</p>
       {/if}
       <ul class="roster">
         {#each members as member (member.userId)}
@@ -63,7 +66,7 @@
             <button type="button" class="roster-row" onclick={() => onselect(member.userId)}>
               <GuildCharacter userId={member.userId} bust class="sprite-small" />
               <span class="roster-name">{shortName(member.name)}</span>
-              <span>{STATUS_LABELS[member.status]}</span>
+              <span>{($office ? officeStatus : STATUS_LABELS)[member.status]}</span>
               <b>{member.totalHours}h</b>
             </button>
           </li>
@@ -71,9 +74,9 @@
       </ul>
       <div class="actions">
         <button type="button" class="btn" disabled={loading} onclick={onrefresh}>重新整理</button>
-        <button type="button" class="btn btn-primary" disabled={full || loading || Boolean(loadError)} onclick={onrecruit}>＋ 招募成員</button>
+        <button type="button" class="btn btn-primary" disabled={full || loading || Boolean(loadError)} onclick={onrecruit}>{$office ? '＋ 加入成員' : '＋ 招募成員'}</button>
       </div>
-      {#if full}<p class="hint">大廳已滿</p>{/if}
+      {#if full}<p class="hint">{$office ? '團隊已達人數上限' : '大廳已滿'}</p>{/if}
       {@render footer()}
     </div>
   {/if}

@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import WorkPackageSearch from './WorkPackageSearch.svelte';
 
   let { mode = 'create', initial = { title: '', note: '', dueDate: null }, onsubmit, oncancel, searchDelay = 300 } = $props();
@@ -55,7 +57,7 @@
 <div class="overlay">
   <div class="dialog parchment" role="dialog" aria-modal="true" aria-labelledby="todo-dialog-title">
     <form onsubmit={submit}>
-      <h2 id="todo-dialog-title">{mode === 'edit' ? '✎ 修改委託' : '📋 釘上委託'}</h2>
+      <h2 id="todo-dialog-title">{$office ? (mode === 'edit' ? '編輯待辦' : '新增待辦') : mode === 'edit' ? '✎ 修改委託' : '📋 釘上委託'}</h2>
       <label class="field"><span>標題</span><input type="text" maxlength="100" bind:value={title} /></label>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="field" onkeydown={blockEnter}>
@@ -68,7 +70,7 @@
       <div class="actions">
         <button type="button" class="btn" disabled={pending} onclick={oncancel}>取消</button>
         <button type="submit" class="btn btn-primary" disabled={pending}>
-          {pending ? '送出中…' : mode === 'edit' ? '更新委託' : '釘上布告欄'}
+          {pending ? '送出中…' : $office ? (mode === 'edit' ? '更新待辦' : '新增待辦') : mode === 'edit' ? '更新委託' : '釘上布告欄'}
         </button>
       </div>
     </form>

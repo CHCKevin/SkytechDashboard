@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { onMount } from 'svelte';
   import * as api from '../lib/api.js';
   import { todayLocal } from '../lib/dates.js';
@@ -47,13 +49,13 @@
   const setClosed = (todo, closed) => act(() => api.updateTodo(todo.id, { closed }));
 
   function remove(todo) {
-    if (!window.confirm(`確定刪除委託「${todo.title}」？`)) return;
+    if (!window.confirm(`確定刪除${$office ? '待辦' : '委託'}「${todo.title}」？`)) return;
     act(() => api.deleteTodo(todo.id));
   }
 </script>
 
 <section class="board todo-board" aria-labelledby="todo-title">
-  <h2 id="todo-title" class="board-title">📋 待辦委託</h2>
+  <h2 id="todo-title" class="board-title">{$office ? '待辦事項' : '📋 待辦委託'}</h2>
   {#if loading}
     <p class="empty todo-empty">讀取中…</p>
   {/if}
@@ -72,12 +74,12 @@
         <button class="note-x" aria-label={`刪除 ${todo.title}`} title="刪除" disabled={busy} onclick={() => remove(todo)}>✕</button>
       </article>
     {/each}
-    <button class="note note-add" onclick={() => (dialog = { mode: 'create' })}>＋ 釘上委託</button>
+    <button class="note note-add" onclick={() => (dialog = { mode: 'create' })}>{$office ? '＋ 新增待辦' : '＋ 釘上委託'}</button>
   </div>
   <details class="parchment todo-history">
-    <summary>📦 歷史任務（{groups.closed.length}）</summary>
+    <summary>{$office ? '已完成事項' : '📦 歷史任務'}（{groups.closed.length}）</summary>
     {#if !groups.closed.length}
-      <p class="empty">還沒有結案的委託</p>
+      <p class="empty">{$office ? '尚無已完成事項' : '還沒有結案的委託'}</p>
     {/if}
     <ul class="entries">
       {#each groups.closed as todo (todo.id)}

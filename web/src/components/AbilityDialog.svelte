@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { onMount } from 'svelte';
   import { ABILITIES, LEVELS } from '../lib/abilities.js';
   let { initial, name, onsubmit, oncancel, onstatechange = () => {} } = $props();
@@ -48,17 +50,17 @@
   <form onsubmit={save}>
     <div class="ability-dialog-head">
       <div>
-        <h2 id="ability-dialog-title" bind:this={heading} tabindex="-1">{name} · 能力評估</h2>
+        <h2 id="ability-dialog-title" bind:this={heading} tabindex="-1">{name} · {$office ? '技能評估' : '能力評估'}</h2>
         <p class="hint">每個面向選擇一個等級；清除可恢復未評估。評估角度以實作為準。</p>
       </div>
       <button type="button" class="btn" disabled={pending} onclick={cancel}>取消</button>
     </div>
     <!-- A keyboard focus stop lets users scroll this wide reference matrix. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="ability-table-scroll" tabindex="0" role="region" aria-label="九大能力等級說明，可左右捲動">
+    <div class="ability-table-scroll" tabindex="0" role="region" aria-label={$office ? '技能等級說明，可左右捲動' : '九大能力等級說明，可左右捲動'}>
       <table class="ability-table">
-        <caption class="sr-only">九大能力面向與 L0 至 L6 的完整說明</caption>
-        <thead><tr><th scope="col">能力面向</th>{#each LEVELS as title}<th scope="col">{title}</th>{/each}</tr></thead>
+        <caption class="sr-only">{$office ? '技能面向' : '九大能力面向'}與 L0 至 L6 的完整說明</caption>
+        <thead><tr><th scope="col">{$office ? '技能面向' : '能力面向'}</th>{#each LEVELS as title}<th scope="col">{title}</th>{/each}</tr></thead>
         <tbody>
           {#each ABILITIES as ability, index}
             <tr>
@@ -79,7 +81,7 @@
     <div class="ability-dialog-footer">
       {#if error}<p class="hint error" role="alert">{error}</p>{/if}
       <span class="hint">{draft.filter(value => value !== null).length} / 9 項已評估</span>
-      <button type="submit" class="btn btn-primary" disabled={pending}>{pending ? '儲存中…' : '儲存能力'}</button>
+      <button type="submit" class="btn btn-primary" disabled={pending}>{pending ? '儲存中…' : $office ? '儲存技能' : '儲存能力'}</button>
     </div>
   </form>
 </dialog>

@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { onMount } from 'svelte';
   import * as api from '../lib/api.js';
   import { formatWeekLabel, timesheetPdfUrl } from '../lib/timesheet.js';
@@ -109,7 +111,7 @@
   }
 
   async function unpin(quest) {
-    if (!window.confirm(`把 #${quest.workPackageId} 從布告欄撕下？（已記錄的工時不受影響）`)) return;
+    if (!window.confirm(`把 #${quest.workPackageId} ${$office ? '從常用工作移除' : '從布告欄撕下'}？（已記錄的工時不受影響）`)) return;
     try {
       quests = await api.unpinQuest(quest.workPackageId);
     } catch (error) {

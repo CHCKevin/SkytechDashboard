@@ -1,9 +1,11 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { styleName } from '../lib/costume.js';
   import { onDestroy } from 'svelte';
   import { DIRECTION_LABELS } from '../lib/portrait.js';
   import Character from './GuildCharacter.svelte';
-  import { appearance, count, defaults, parts, saveAppearance, wardrobe } from '../lib/appearance.js';
+  import { workLook, appearance, count, defaults, workDefaults, officeParts, officeOptions, saveWorkLook, parts, saveAppearance, wardrobe } from '../lib/appearance.js';
 
   let { userId, name } = $props();
   let angle = $state(0);
@@ -11,9 +13,9 @@
   let capture = null;
   const normalized = value => ((value % 360) + 360) % 360;
   const direction = $derived(Math.round(normalized(angle) / 45) % 8);
-  const look = $derived(appearance(userId, $wardrobe));
+  const look = $derived(($office ? workLook : appearance)(userId, $wardrobe));
   let saved = $state(true);
-  function apply(next) { saved = saveAppearance(userId, next); }
+  function apply(next) { saved = $office ? saveWorkLook(userId, next, $wardrobe) : saveAppearance(userId, next); }
 
   // When reused for another member, start from the front. Rotation is UI state only.
   $effect(() => { userId; angle = 0; stop(); });
@@ -54,21 +56,23 @@
   <details>
     <summary>調整外觀</summary>
     <p class="hint">{saved ? '變更自動儲存在此瀏覽器' : '無法儲存，僅本次有效'}</p>
+    {#if $office}<p class="hint">髮型與配件獨立儲存，膚色和瞳色與公會共用。</p>{/if}
     {#each ['款式', '配色'] as group}
     <fieldset>
     <legend>{group}</legend>
-    {#each Object.entries(parts).filter(([k]) => (k === 'hat' || k.endsWith('Style')) === (group === '款式')) as [key, label]}
+    {#each Object.entries($office ? officeParts : parts).filter(([k]) => (k === 'hat' || k === 'cap' || k.endsWith('Style')) === (group === '款式')) as [key, label]}
+      {@const options = $office ? officeOptions[key] : null}
       <label>{label}
         <select value={look[key]} onchange={event => apply({ ...look, [key]: Number(event.currentTarget.value) })}>
-          {#each Array(count(key)) as _, i}
-            <option value={i}>{key === 'hat' ? (i ? '造型 ' + i : '不戴頭飾') : key.endsWith('Style') ? styleName(key.slice(0,-5), i) : '色號 ' + (i + 1)}</option>
+          {#each Array(options?.length ?? count(key)) as _, i}
+            <option value={i}>{options ? options[i] : key === 'hat' ? (i ? '造型 ' + i : '不戴頭飾') : key.endsWith('Style') ? styleName(key.slice(0,-5), i) : '色號 ' + (i + 1)}</option>
           {/each}
         </select>
       </label>
     {/each}
     </fieldset>
     {/each}
-    <button class="btn" type="button" onclick={() => apply(defaults(userId))}>還原預設外觀</button>
+    <button class="btn" type="button" onclick={() => apply($office ? workDefaults(userId) : defaults(userId))}>還原預設外觀</button>
   </details>
 </div>
 

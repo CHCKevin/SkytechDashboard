@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { onMount } from 'svelte';
   import * as api from '../lib/api.js';
   import HallScene from './HallScene.svelte';
@@ -87,7 +89,7 @@
   }
 
   async function remove(member) {
-    if (!window.confirm(`請 ${member.name} 離開大廳？（工時紀錄不受影響）`)) return;
+    if (!window.confirm(`請 ${member.name} ${$office ? '離開團隊' : '離開大廳'}？（工時紀錄不受影響）`)) return;
     try {
       await api.removeHallMember(member.userId);
       selectedId = null;
@@ -102,7 +104,7 @@
 
 <main class="layout">
   <div class="hall-stage">
-    <h2 class="board-title">🏰 公會大廳</h2>
+    <h2 class="board-title">{$office ? '團隊辦公室' : '🏰 公會大廳'}</h2>
     <HallScene {members} {selectedId} onselect={id => (selectedId = selectedId === id ? null : id)} />
   </div>
   <MemberPanel {members} {selected} {date} {openProjectUrl} {loading} {loadError} {refreshError} {updatedAt}
