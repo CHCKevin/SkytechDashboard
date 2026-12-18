@@ -7,7 +7,7 @@
 - 第三階段（像素畫面優化）：路線圖第 0–5 階段全部完成（研究、像素引擎、換上大廳、動畫與四個方向、裝飾），已合併到 `develop`（PR #3）。第 6 階段（AI 起稿）是選用，未做。
 - 任務欄「匯出工時表」連結（直接產生 OpenProject Timesheet PDF）：已完成實作與驗證，位於 `feature/timesheet-export`，已開 PR #4 到 `develop`。設計 `docs/superpowers/specs/2026-11-19-timesheet-export-design.md`，計畫 `docs/superpowers/plans/2026-11-19-timesheet-export.md`。
 - 任務欄「📋 待辦委託」（本機 TODO 便條，不連動 OpenProject）：已完成實作與驗證，位於 `feature/todo-board`，已開 PR #6 到 `develop`。需求與驗證紀錄見 `tasks/todo.md`。
-- 第三頁籤「公會成員」：初版已透過 PR #7 合併到 `develop`（`95b52cd`）。共用大廳名單，提供精細角色、九大能力評估、個人註記。後續 2D 八方向紙娃娃整合位於 `feature/member-paper-doll`，尚未推送或開 PR；使用者選定 2D，3D demo 已保留於 `docs/demos/`。設計與計畫見 `docs/superpowers/specs/2026-12-02-guild-members-design.md`、`docs/superpowers/plans/2026-12-02-member-paper-doll.md`。
+- 第三頁籤「公會成員」與大廳共用名單，提供 2D 八方向紙娃娃、九大能力評估與個人註記。設計與計畫見 `docs/superpowers/specs/2026-12-02-guild-members-design.md`、`docs/superpowers/plans/2026-12-02-member-paper-doll.md`。
 
 ## 專案方向
 
@@ -78,7 +78,7 @@
 - 成員畫面：`lib/portrait.js` 的 `portraitFor(userId, direction=0)` 經 `art/assets/paper-doll.js` 依原造型產生 64×96 八方向角色；`MemberPortrait.svelte` 提供水平拖曳及左／右／正面按鈕，切換成員重設方向，旋轉不寫入個人資料。`lib/abilities.js` 保存參考 Excel 的九面向、七等級與 63 格原文，執行時不讀 Excel，也不匯入原表人名與評分。`AbilityRadar` 點擊開啟能力矩陣；`MemberNotes` 提供註記編輯，未儲存內容切換保護仍保留。
 - 共用頂部列規則：所有頁籤（含未來新增）保留相同的標題、頁籤導覽、日期列與冒險者名稱佔位。公會成員與任務審核不顯示日期及日期切換按鈕，但使用 `visibility: hidden` 保留整列空間，並加 `inert`／`aria-hidden` 避免操作不可見控制項；不要條件刪除或用 `display: none` 造成移位。頁籤專屬操作放在內容區。持續規則記錄在 `web/src/AGENTS.md`。
 - 精細角色修訂（2026-12-02）：使用者確認參考經典《仙境傳說》的約三頭身全身站姿。`portrait.js` 已改為獨立繪製站姿，收窄頭肩、延長雙腿、手臂下垂、柔和大眼與成組髮束，頭飾遮住髮頂；原大廳角色保持坐姿。`node tools/art/portrait-preview.mjs` 可產生涵蓋五種髮型／六種頭飾的十人對照樣本（`art-out/portrait-comparison.png`）；可選第一個參數傳入舊版 portrait module 產生上舊下新的對照。圖像已實際檢視；本次相關 30 項前端測試與正式建置通過。
-- 八方向預覽：`node tools/art/portrait-preview.mjs --directions` 產生十位成員 × 八方向的 `art-out/portrait-directions.png`。2D／3D 比較展示可直接開啟 `docs/demos/avatar-rotation-demos.html`，操作及保留說明見同目錄 README。正式程式不載入 3D 繪製程式或新增 3D 套件。
+- 執行 `node tools/art/portrait-preview.mjs --directions` 可產生十位成員 × 八方向的 `art-out/portrait-directions.png`。審核用比較頁已清除，3D 原型保留在 `docs/demos/model-renderer.js`，正式程式不載入。
 - 八方向頭部修正：斜前臉採近側較大、遠側較窄的眼睛及專用臉頰／瀏海，側臉收短鼻尖、修順額頭／下巴並補上耳朵與鬢角，左側對稱處理。帽體繪製前先移除覆蓋範圍的髮型及頭皮輪廓，避免 cap／helmet／wizard／hood 穿髮；鐵盔開口補上額頭底色，避免透明缺口。512 項測試及建置通過，已檢視頭部對照並在實際示例頁面確認四個方向顯示正常。
 - 肩臂銜接修正：袖山向內銜接肩部衣身，消除原本袖子頂部的分離凹口；高光沿肩線與袖面延伸，腋下只保留短皺摺，袖口使用布料暗色接到前臂，避免像外接關節。八方向前後對照已檢視，角色 9 項測試及建置通過。
 - 字型：俐方體11號 Cubic 11（SIL OFL 1.1），設計格線 12px，字級只用 12px／24px。

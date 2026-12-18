@@ -438,7 +438,7 @@
 - [x] 角色改成 64×96 八方向：依成員既有 `lookIndices` 保留五種髮型、六種頭飾及膚色／髮色／服裝／配件色；專用正面、斜前、側面、斜後、背面，依方向遮擋，背面無眼睛。
 - [x] `MemberPortrait.svelte` 封裝左右拖曳、pointer capture／cancel、左轉／右轉／回正面按鈕與目前朝向。切換成員回正面，旋轉不呼叫寫入 API，也不改動未儲存的能力或註記。
 - [x] `portraitFor(userId, direction=0)` 以成員與方向快取 PixelArt；純像素繪製放在 `art/assets/paper-doll.js`。`node tools/art/portrait-preview.mjs --directions` 產生十位成員 × 八方向樣本，已檢視。
-- [x] 3D 做法保留為 `docs/demos/model-renderer.js`，完整可操作比較匯出到 `docs/demos/avatar-rotation-demos.html`；正式前端不載入 3D 程式，亦無新增套件。
+- [x] 3D 做法保留為 `docs/demos/model-renderer.js`，比較頁已於審核後清除。正式前端不載入 3D 程式，亦無新增套件。
 - [x] 測試先確認缺少方向與互動行為會失敗，再實作。繪圖測試涵蓋 240 髮型／頭飾／方向組合；相關前端 34 項通過，最後完整測試後端 148、前端 361，共 509 項全過，正式建置與 diff 檢查通過。
 - [x] 規格審查與程式碼審查均通過，無剩餘重要問題。
 - [x] 獨立示例服務：4201 埠號、暫存資料目錄；以真實 Chrome 測試桌面框外拖曳捕捉、旋轉按鈕、切換成員重設、註記與能力儲存後重載、未儲存切換保護，及 390px 頁面與真實觸控事件。沒有水平溢出、runtime 或 CSP 主控台錯誤。
