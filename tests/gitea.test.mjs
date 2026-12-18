@@ -32,7 +32,9 @@ function paginated(rows, cap, calls = []) {
   return async (url, options) => {
     calls.push([url, options]);
     const page = Number(new URL(url).searchParams.get('page'));
-    return response(rows.slice((page - 1) * cap, page * cap), rows.length);
+    const state = new URL(url).searchParams.get('state');
+    const selected = rows.filter(row => row.state === state);
+    return response(selected.slice((page - 1) * cap, page * cap), selected.length);
   };
 }
 
@@ -48,7 +50,8 @@ test('reads all capped pages, globally sorts stable ID ties and then categorizes
   assert.equal(history.total, 9);
   assert.equal(history.items[0].status, 'merged');
   assert.equal(history.items[1].status, 'closed');
-  assert.equal(calls.length, 4);
+  assert.deepEqual(calls.map(([url]) => new URL(url).searchParams.get('state')),
+    ['open', 'open', 'open', 'closed', 'closed']);
   assert.equal(calls[0][1].redirect, 'manual');
   assert.equal(calls[0][1].headers.Authorization, 'token secret');
   assert.equal(pending.items[0].author, 'Alice');
@@ -57,7 +60,7 @@ test('reads all capped pages, globally sorts stable ID ties and then categorizes
     ['id', 'number', 'title', 'repository', 'author', 'status', 'updatedAt', 'url', 'reviewStatus', 'involved', 'involvementReasons'].sort());
 });
 
-test('shared snapshot expires at thirty seconds and refresh bypasses a fresh snapshot', async () => {
+test('category snapshots expire at thirty seconds and refresh invalidates both', async () => {
   let time = 0;
   let calls = 0;
   const s = source({ now: () => time, fetchImpl: async () => response([row(++calls)]) });
@@ -65,12 +68,14 @@ test('shared snapshot expires at thirty seconds and refresh bypasses a fresh sna
   await s.list({ category: 'history' });
   time = 29999;
   await s.list({});
-  assert.equal(calls, 1);
+  assert.equal(calls, 2);
   time = 30000;
   await s.list({});
-  assert.equal(calls, 2);
-  await s.list({ refresh: true });
   assert.equal(calls, 3);
+  await s.list({ category: 'history' });
+  await s.list({ refresh: true });
+  await s.list({ category: 'history' });
+  assert.equal(calls, 6);
 });
 
 test('duplicate IDs retry the complete snapshot once and reject inconsistent data', async () => {
@@ -137,7 +142,7 @@ test('updated time wins across capped pages, with category page two and author f
   assert.equal(last.items.length, 4);
 });
 
-test('refresh and category readers share one inflight operation with at most four requests', async () => {
+test('same-category readers share a flight and both categories share four permits', async () => {
   let active = 0;
   let peak = 0;
   let calls = 0;
@@ -159,7 +164,7 @@ test('refresh and category readers share one inflight operation with at most fou
   assert.equal(peak, 4);
   release();
   await Promise.all([first, refresh, history]);
-  assert.equal(calls, 9);
+  assert.equal(calls, 18);
   assert.equal(peak, 4);
 });
 
@@ -231,7 +236,8 @@ function enrichmentTransport({ reviewRows = [], comments = [], codeComments = []
     if (parsed.pathname.endsWith('/search')) return response([row(1)]);
     if (parsed.pathname.endsWith('/reviews')) {
       const page = Number(parsed.searchParams.get('page'));
-      return response(reviewRows[page - 1] ? [reviewRows[page - 1]] : [], reviewRows.length);
+      const limit = Number(parsed.searchParams.get('limit'));
+      return response(reviewRows.slice((page - 1) * limit, page * limit).filter(Boolean), reviewRows.length);
     }
     if (/\/reviews\/\d+\/comments$/.test(parsed.pathname)) return response(codeComments);
     if (parsed.pathname.endsWith('/comments')) return response(comments);
@@ -241,12 +247,19 @@ function enrichmentTransport({ reviewRows = [], comments = [], codeComments = []
 }
 const apiReview = (id, state, extra = {}) => ({id,state,user:{id:2},submitted_at:'2026-12-01T00:00:00Z',...extra});
 
+test('a complete review batch needs only one request', async () => {
+  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'REQUEST_CHANGES'),apiReview(2,'REQUEST_REVIEW')]});
+  const result = await source({fullTransport:true,...fixture}).list();
+  assert.equal(result.items[0].reviewStatus,'waiting_review');
+  assert.equal(fixture.calls.filter(url=>url.pathname.endsWith('/reviews')).length,1);
+});
+
 test('review count crosses hidden pending pages and code comment replies establish participation', async () => {
   const fixture = enrichmentTransport({reviewRows:[null,apiReview(2,'APPROVED')], codeComments:[{user:{id:7},body:'PRIVATE'}]});
   const result = await source({fullTransport:true,...fixture}).list();
   assert.equal(result.items[0].reviewStatus,'approved');
   assert.deepEqual(result.items[0].involvementReasons,['commented']);
-  assert.equal(fixture.calls.filter(url=>url.pathname.endsWith('/reviews')).length,2);
+  assert.equal(fixture.calls.filter(url=>url.pathname.endsWith('/reviews')).length,3);
   assert.ok(!JSON.stringify(result).includes('PRIVATE'));
 });
 

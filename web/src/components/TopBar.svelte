@@ -3,7 +3,7 @@
   const office = useOffice();
   import { addDays, formatDay, todayLocal } from '../lib/dates.js';
 
-  let { date, me, tab, onchange, ontab, switching, ontoggle } = $props();
+  let { date, me, tab, onchange, ontab, switching, ontoggle, onreviewintent } = $props();
   const TABS = $derived($office ? [['quests', '工時填報'], ['hall', '團隊辦公室'], ['members', '團隊成員'], ['events', 'PR 審核']] : [['quests', '任務欄'], ['hall', '公會大廳'], ['members', '公會成員'], ['events', '任務審核']]);
 </script>
 
@@ -11,7 +11,9 @@
   <h1 class="guild">{$office ? '團隊工時看板' : '⚔ 冒險者工時公會'}</h1>
   <div class="tabs" role="tablist" aria-label="頁籤">
     {#each TABS as [id, label] (id)}
-      <button class="tab" role="tab" aria-selected={tab === id} onclick={() => ontab(id)}>{label}</button>
+      <button class="tab" role="tab" aria-selected={tab === id} onclick={() => ontab(id)}
+        onpointerenter={id === 'events' ? onreviewintent : undefined}
+        onfocus={id === 'events' ? onreviewintent : undefined}>{label}</button>
     {/each}
   </div>
   <!-- 隱藏內容但保留佔位，避免切換到不依日期運作的頁籤時頂部移位。 -->

@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import RecentEventsTab from './RecentEventsTab.svelte';
+import { createReviewPages } from '../lib/reviewPages.js';
 vi.mock('../lib/api.js', () => ({ listRecentEvents: vi.fn() }));
 import { listRecentEvents } from '../lib/api.js';
 
@@ -17,6 +18,53 @@ const data = (category = 'pending', page = 1, total = 21) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   listRecentEvents.mockImplementation((category, page) => Promise.resolve(data(category, page)));
+});
+
+test('preload and navigation share one request and returning renders cached rows', async () => {
+  const pages = createReviewPages();
+  let finish;
+  listRecentEvents.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const preload = pages.warm('pending', 1);
+  const first = render(RecentEventsTab, { pages });
+  finish(data());
+  await preload;
+  await screen.findByText('pending event 1');
+  first.unmount();
+  render(RecentEventsTab, { pages });
+  expect(screen.getByText('pending event 1')).toBeTruthy();
+  expect(listRecentEvents).toHaveBeenCalledTimes(1);
+});
+
+test('expired page stays readable while fetching, then updates in place', async () => {
+  let time = 0;
+  const pages = createReviewPages(() => time);
+  await pages.warm('pending', 1);
+  time = 30001;
+  let finish;
+  listRecentEvents.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  render(RecentEventsTab, { pages });
+  expect(screen.getByText('pending event 1')).toBeTruthy();
+  expect(screen.getByText('更新中…')).toBeTruthy();
+  const updated = data();
+  updated.items[0].title = 'updated PR';
+  finish(updated);
+  await screen.findByText('updated PR');
+  time += 120001;
+  expect(pages.peek('pending', 1)).toBeUndefined();
+});
+
+test('refresh invalidates pending prefetch and a failed preload can be retried', async () => {
+  const pages = createReviewPages();
+  let finish;
+  listRecentEvents.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const preload = pages.warm('pending', 1);
+  await pages.read('pending', 1, true);
+  finish(data('pending', 1, 0));
+  await preload;
+  expect(pages.peek('pending', 1).total).toBe(21);
+  listRecentEvents.mockRejectedValueOnce(Error('offline'));
+  await pages.warm('history', 1);
+  expect((await pages.read('history', 1)).category).toBe('history');
 });
 
 test('lists author/status/safe link, pages and resets category and refresh to first page', async () => {
