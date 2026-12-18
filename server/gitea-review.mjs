@@ -24,6 +24,8 @@ export function summarizeReview({ detail, reviews, me, comments = [], reviewComm
       if (review.state === 'PENDING') continue;
       const key = reviewerKey(review);
       if (review.state === 'REQUEST_REVIEW') {
+        // A new review round supersedes only this reviewer's previous decision.
+        if (!review.dismissed) decisions.delete(key);
         requests.set(key, !review.dismissed);
         continue;
       }

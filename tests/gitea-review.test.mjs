@@ -23,6 +23,17 @@ test('changes precede invitations, which precede approvals; completed historical
   assert.equal(summary([review(1, 'REQUEST_REVIEW'), review(2, 'APPROVED')]).reviewStatus, 'approved');
   assert.equal(summary([review(1, 'REQUEST_REVIEW', { team: { id: 4 } })]).reviewStatus, 'waiting_review');
 });
+test('re-requesting a review replaces only that reviewer’s prior decision', () => {
+  const prior = review(1, 'REQUEST_CHANGES', { stale: true });
+  const again = review(2, 'REQUEST_REVIEW');
+  const requested = { detail: { ...detail, requested_reviewers: [again.user] } };
+  assert.equal(summary([again, prior], requested).reviewStatus, 'waiting_review');
+  assert.equal(summary([prior, again]).reviewStatus, 'waiting_review');
+  assert.equal(summary([prior, again, review(3, 'REQUEST_CHANGES', { user: me })], requested).reviewStatus, 'changes_requested');
+  assert.equal(summary([prior, again, review(3, 'REQUEST_CHANGES')]).reviewStatus, 'changes_requested');
+  assert.equal(summary([prior, again, review(3, 'APPROVED')]).reviewStatus, 'approved');
+  assert.equal(summary([prior, { ...again, dismissed: true }]).reviewStatus, 'changes_requested');
+});
 test('numeric identity recognizes every participation source and keeps historical reviews', () => {
   for (const [extra, reason] of [
     [{ detail: { ...detail, user: me } }, 'author'],
