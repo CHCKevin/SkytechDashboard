@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { onMount } from 'svelte';
   import { listActivities } from '../lib/api.js';
   import { QUICK_HOURS, parseHoursInput } from '../lib/hours.js';
@@ -76,7 +78,7 @@
   <div class="dialog parchment" role="dialog" aria-modal="true" aria-labelledby="accept-title">
     <form onsubmit={submit}>
       <h2 id="accept-title">
-        {mode === 'edit' ? '✎ 修改任務紀錄' : '📜 接下任務'}：#{workPackage.id} {workPackage.subject}
+        {$office ? (mode === 'edit' ? '修改工時紀錄' : '新增工時') : mode === 'edit' ? '✎ 修改任務紀錄' : '📜 接下任務'}：#{workPackage.id} {workPackage.subject}
       </h2>
 
       <label class="field"><span>日期</span><input type="date" bind:value={date} required /></label>
@@ -117,7 +119,7 @@
       <div class="actions">
         <button type="button" class="btn" disabled={pending} onclick={oncancel}>取消</button>
         <button type="submit" class="btn btn-primary" disabled={pending}>
-          {pending ? '送出中…' : mode === 'edit' ? '更新紀錄' : '接下任務！'}
+          {pending ? '送出中…' : mode === 'edit' ? '更新紀錄' : $office ? '新增工時' : '接下任務！'}
         </button>
       </div>
     </form>

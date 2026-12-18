@@ -1,5 +1,7 @@
 <script>
-  import { appearance, wardrobe } from '../lib/appearance.js';
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
+  import { workLook, appearance, wardrobe } from '../lib/appearance.js';
   import { paint } from '../lib/paint-member.js';
 
   let { userId, facing = 'front', status = 'resting', class: className, direction = null, bust = false } = $props();
@@ -9,7 +11,7 @@
   let canvas;
   $effect(() => {
     let active = true;
-    paint(canvas, appearance(userId, $wardrobe), view, format, () => active);
+    paint(canvas, ($office ? workLook : appearance)(userId, $wardrobe), view, format, () => active, $office);
     return () => { active = false; };
   });
 </script>

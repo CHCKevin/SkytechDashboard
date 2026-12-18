@@ -1,4 +1,14 @@
 <script>
+  import { createTheme } from './lib/theme.js';
+  const { office, switchTo, restore } = createTheme();
+  let switching = $state(false);
+  async function changeTheme(action) {
+    if (switching) return;
+    switching = true;
+    try { await action(); }
+    catch { banner = '辦公室素材載入失敗，請再試一次'; }
+    finally { switching = false; }
+  }
   import { onMount } from 'svelte';
   import * as api from './lib/api.js';
   import { todayLocal } from './lib/dates.js';
@@ -26,14 +36,17 @@
   onMount(async () => {
     try {
       me = await api.getMe();
+      await restore(me.id)?.catch(() => { banner = '辦公室素材載入失敗，請再試一次'; });
     } catch (error) {
       banner = error.message;
     }
   });
 </script>
 
-<div class="app">
-  <TopBar {date} {me} {tab} onchange={day => (date = day)} ontab={switchTab} />
+<svelte:head><title>{$office ? '團隊工時看板' : '冒險者工時公會'}</title></svelte:head>
+
+<div class="app" class:office={$office}>
+  <TopBar {switching} ontoggle={() => changeTheme(() => switchTo(!$office))} {date} {me} {tab} onchange={day => (date = day)} ontab={switchTab} />
   {#if banner}
     <p class="banner" role="alert">{banner} <button class="link" onclick={() => (banner = '')}>關閉</button></p>
   {/if}

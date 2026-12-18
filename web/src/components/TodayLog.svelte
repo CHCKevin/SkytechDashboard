@@ -1,4 +1,6 @@
 <script>
+  import { useOffice } from '../lib/theme.js';
+  const office = useOffice();
   import { barWidth } from '../lib/actions.js';
   import { entryMeta } from '../lib/entries.js';
   import EntryTitle from './EntryTitle.svelte';
@@ -10,14 +12,14 @@
 </script>
 
 <section aria-labelledby="log-title">
-  <h2 id="log-title" class="board-title">🎒 本日已接任務</h2>
+  <h2 id="log-title" class="board-title">{$office ? '當日工時紀錄' : '🎒 本日已接任務'}</h2>
   <div class="parchment">
     {#if loading}
       <p class="empty">讀取中…</p>
     {:else if loadError}
       <p class="hint error" role="alert">{loadError}</p>
     {:else if !entries.length}
-      <p class="empty">這天還沒有接任務</p>
+      <p class="empty">{$office ? '當日尚未填報工時' : '這天還沒有接任務'}</p>
     {/if}
     <ul class="entries">
       {#each entries as entry (entry.id)}

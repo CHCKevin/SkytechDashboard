@@ -68,10 +68,13 @@ export function costume(ctx, look, dyes, view, seated) {
     for (const sign of both ? [-1,1] : [view >= 3 ? 1 : -1]) {
       at(head + sign * (near ? 52 : 47), type === 2 || type === 3 ? 21 : 53, sign, 1, () => {
         if (type === 2 || type === 3) {
+          // Tie the bun to the crown, including the smallest side-view variant.
+          shape([[-29,23],[-14,1],[8,-5],[14,14],[-17,31]], hairBase);
           const r = 18 + (hair >> 3) * 5;
           at(10,0,r/10,r/10,()=>shape(badges[2], facets('hair',10), ink, 1.5));
           shape([[-4,-4],[4,-r+5],[16,-r+4],[23,-8],[10,-13]],hairLight, hairBase, 2);
         } else if (type === 6) {
+          shape([[-23,-13],[19,-9],[25,8],[7,16],[-20,11]], hairBase);
           for (let i = 0; i < 3 + (hair >> 3); i++) {
             at(19 + (i%2)*7,i*19,1.45,1.4,()=>shape(badges[0], i%2 ? hairLight : hairBase));
           }

@@ -254,3 +254,22 @@ test('members dirty guard also protects switching to recent events', async () =>
   expect(confirm).toHaveBeenCalledTimes(2);
   confirm.mockRestore();
 });
+
+test('switching themes preserves the selected profile, rotation and unsaved notes', async () => {
+  const user = userEvent.setup();
+  const { container } = render(App);
+  await user.click(screen.getByRole('tab', { name: '公會成員' }));
+  await user.click(await screen.findByRole('button', { name: '選擇成員甲' }));
+  await user.click(await screen.findByRole('button', { name: '編輯個人註記' }));
+  const input = screen.getByRole('textbox', { name: '個人註記' });
+  await user.type(input, '公會大廳');
+  await user.click(screen.getByRole('button', { name: '向右旋轉角色' }));
+  await user.click(screen.getByRole('button', { name: '切換至辦公室' }));
+  expect(screen.getByRole('tab', { name: '團隊成員', selected: true })).toBeTruthy();
+  expect(input.value).toBe('公會大廳');
+  await user.click(screen.getByRole('button', { name: '切換至公會' }));
+  expect(screen.getByRole('textbox', { name: '個人註記' })).toBe(input);
+  expect(container.querySelector('.member-portrait').dataset.direction).toBe('1');
+  expect(api.getMemberProfile).toHaveBeenCalledTimes(1);
+  expect(api.updateMemberProfile).not.toHaveBeenCalled();
+});

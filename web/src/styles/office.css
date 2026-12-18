@@ -1,0 +1,65 @@
+.account { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; overflow-wrap: anywhere; }
+.theme-switch { width: 120px; min-height: 36px; padding-inline: 6px; }
+body:has(.app.office) { background: #eef3f8; }
+.app.office {
+  --ink: #173551;
+  --wall: #eef3f8;
+  --wall-dark: #d2deeb;
+  --wood: #365573;
+  --wood-dark: #183952;
+  --wood-light: #94afc7;
+  --parchment: #fff;
+  --parchment-dark: #def0fb;
+  --paper: #f5f9fd;
+  --brass: #c6daeb;
+  --seal: #b73743;
+  --leaf: #007569;
+  --accent: #165aa3;
+  --line: #cfdeec;
+  --font: system-ui, "Microsoft JhengHei", sans-serif;
+  --fs-1: 14px;
+  --fs-2: 20px;
+  font: var(--fs-1)/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  background: var(--wall);
+  border-color: transparent;
+  color: var(--ink);
+}
+.office .topbar { color: var(--ink); text-shadow: none; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.office .guild { font-weight: 750; letter-spacing: .03em; }
+.office .date-nav { font-size: 15px; font-variant-numeric: tabular-nums; }
+.office :is(.btn,.tab) { color: var(--accent); background: white; box-shadow: none; border: 1px solid #b6ccdf; border-radius: 8px; padding: 6px 11px; font-weight: 600; }
+.office .btn:active:not(:disabled) { transform: none; }
+.office .tab { background: transparent; border-color: transparent; color: var(--wood); }
+.office :is(.btn,.tab):hover:not(:disabled) { background: #e0edfa; color: var(--ink); }
+.office :is(.btn-primary,.tab[aria-selected=true]) { color: white; background: var(--accent); }
+.office :is(.board,.parchment,.dialog,.member-profile,.ability-dialog) {
+  border: 1px solid var(--line); border-radius: 14px; background: white;
+  box-shadow: 0 4px 14px #19395709; color: var(--ink);
+}
+.office :is(.board-title,.dialog h2) { font-weight: 650; color: var(--ink); text-shadow: none; }
+.office .board-title { font-size: 18px; }
+.office .todo-empty { color: var(--wood); text-shadow: none; }
+.office .note { border: 1px solid var(--line); box-shadow: none; border-radius: 10px; overflow-wrap: anywhere; }
+.office .note::before { display: none; }
+.office .note-main { border-radius: inherit; }
+.office .note-add { border: 1px dashed #8bb0d3; background: var(--paper); color: var(--accent); text-shadow: none; }
+.office .todo-due { border: none; box-shadow: none; border-radius: 6px; padding: 1px 6px; }
+.office .scene { border: 2px solid #bdd0df; border-radius: 10px; }
+.office .scene-layer { border-radius: 8px; }
+.office .member-name { font-size: 12px; background: #173551; color: white; border-radius: 5px; }
+.office .portrait-frame { border: 1px solid var(--line); border-radius: 12px; box-shadow: none; background: radial-gradient(ellipse at 50% 70%,white,#e8f4fb); }
+.office :is(.roster-row,.radar-button,.banner,.portrait-viewer fieldset) { border-radius: 8px; }
+.office .roster-row { border-bottom: 1px solid var(--line); }
+.office :is(input,textarea,select) { border: 1px solid #95afc9; border-radius: 6px; color: var(--ink); }
+.office .recent-events :is(.event-title,.event-author) { line-height: 18px; }
+.office :focus-visible { outline: 3px solid #167eb1; }
+@media (max-width: 600px) {
+  .app.office { padding: 10px; border-width: 0; }
+  .office .tabs { gap: 2px; }
+  .office .tab { padding: 8px 5px; font-size: 13px; }
+  .office .account { width: 100%; justify-content: space-between; }
+  .office .date-nav { gap: 5px; }
+  .office .date-nav .btn { padding-inline: 7px; }
+  .office .board { padding: 10px; }
+}
