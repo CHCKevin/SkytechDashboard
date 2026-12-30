@@ -53,6 +53,8 @@ body:has(.app.office) { background: #eef3f8; }
 .office .roster-row { border-bottom: 1px solid var(--line); }
 .office :is(input,textarea,select) { border: 1px solid #95afc9; border-radius: 6px; color: var(--ink); }
 .office .recent-events :is(.event-title,.event-author) { line-height: 18px; }
+.office .recent-events .participation { border-radius: 6px; }
+.office .recent-events .waiting-reply { border-radius: 6px; background: #fdecee; border-color: var(--seal); color: #8d1f2a; font-weight: 600; }
 .office :focus-visible { outline: 3px solid #167eb1; }
 @media (max-width: 600px) {
   .app.office { padding: 10px; border-width: 0; }

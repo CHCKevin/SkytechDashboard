@@ -174,7 +174,8 @@ export function createGiteaSource({
   }
   function validateComments(rows) {
     if (rows.some(row => row === null || typeof row !== 'object' || Array.isArray(row) ||
-        (row.user != null && !Number.isSafeInteger(row.user.id)))) fail('gitea_format');
+        (row.user != null && !Number.isSafeInteger(row.user.id)) ||
+        typeof row.created_at !== 'string' || !Number.isFinite(Date.parse(row.created_at)))) fail('gitea_format');
     return rows;
   }
   async function enrich(item, user, budget) {
@@ -198,19 +199,19 @@ export function createGiteaSource({
           input.requestedForMe = (await requested(budget)).has(item.id);
           summary = summarizeReview(input);
         }
-        if (!summary.involved) {
+        if (!summary.involved || summary.waitingForMyReply) {
           const comments = await array(path + '/issues/' + item.number + '/comments', {}, budget);
           input.comments = validateComments(comments.data);
           const commentTotal = comments.headers.get('X-Total-Count');
           if (commentTotal !== null && total(comments.headers) !== comments.data.length) fail('gitea_format');
           summary = summarizeReview(input);
         }
-        if (!summary.involved) {
+        if (!summary.involved || summary.waitingForMyReply) {
           for (const review of allReviews.filter(review => review.state !== 'PENDING' && review.comments_count !== 0)) {
             const result = await array(pull + '/reviews/' + review.id + '/comments', {}, budget);
             input.reviewComments.push(...validateComments(result.data));
             summary = summarizeReview(input);
-            if (summary.involved) break;
+            if (summary.involved && !summary.waitingForMyReply) break;
           }
         }
         summaries.set(key, { time: now(), value: summary });

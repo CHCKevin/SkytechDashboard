@@ -90,8 +90,15 @@
                 <a class="event-title" href={item.url} title={item.title} target="_blank" rel="noopener noreferrer">{item.title}</a>
                 <small title={`${item.repository} #${item.number} · ${new Date(item.updatedAt).toLocaleString()}`}>{item.repository} #{item.number} · {new Date(item.updatedAt).toLocaleString()}</small>
               </div>
-              {#if item.involved}
-                <span class="participation" aria-label={`我有參與：${(item.involvementReasons || []).map(reason => reasons[reason]).filter(Boolean).join('、')}`}>我有參與</span>
+              {#if item.involved || item.waitingForMyReply}
+                <div class="event-badges">
+                  {#if item.involved}
+                    <span class="participation" aria-label={`我有參與：${(item.involvementReasons || []).map(reason => reasons[reason]).filter(Boolean).join('、')}`}>我有參與</span>
+                  {/if}
+                  {#if item.waitingForMyReply}
+                    <span class="waiting-reply">等我回覆</span>
+                  {/if}
+                </div>
               {/if}
             </td>
             <td data-label="提交人員"><span class="event-author" title={item.author}>{item.author}</span></td>
@@ -125,7 +132,9 @@
   small { display: block; color: var(--wood-dark); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   a { color: var(--wood-dark); font-weight: bold; }
   .event-status { display: inline-block; padding: 2px 6px; border: 2px solid var(--ink); background: var(--brass); line-height: 18px; }
-  .participation { position: absolute; top: 12px; right: 8px; padding: 0 4px; border: 1px solid var(--wood-dark); font-size: var(--fs-1); line-height: 20px; white-space: nowrap; }
+  .event-badges { position: absolute; top: 12px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .participation { padding: 0 4px; border: 1px solid var(--wood-dark); font-size: var(--fs-1); line-height: 20px; white-space: nowrap; }
+  .waiting-reply { padding: 0 4px; border: 1px solid var(--seal); background: var(--due-urgent, #f4c9b8); color: var(--ink); font-size: var(--fs-1); line-height: 20px; white-space: nowrap; }
   .approved { background: var(--sage, #cdd8b4); }
   .changes { background: var(--rose, #dfc4bc); }
   .merged { background: var(--sage, #cdd8b4); }
@@ -138,6 +147,7 @@
     td { border: 0; height: auto; padding: 8px; min-width: 0; }
     td:first-child { grid-column: 1 / -1; }
     .event-main { padding-right: 88px; }
+    .event-badges { top: 8px; }
     td[data-label] { display: flex; align-items: center; gap: 4px; }
     td[data-label]::before { content: attr(data-label) '：'; flex: none; }
     td[data-label='狀態'] { justify-content: flex-end; padding-inline: 4px; }

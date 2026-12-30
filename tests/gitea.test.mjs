@@ -57,7 +57,7 @@ test('reads all capped pages, globally sorts stable ID ties and then categorizes
   assert.equal(pending.items[0].author, 'Alice');
   assert.equal(pending.items[0].url, 'https://gitea.example/team/repo/pulls/24');
   assert.deepEqual(Object.keys(pending.items[0]).sort(),
-    ['id', 'number', 'title', 'repository', 'author', 'status', 'updatedAt', 'url', 'reviewStatus', 'involved', 'involvementReasons'].sort());
+    ['id', 'number', 'title', 'repository', 'author', 'status', 'updatedAt', 'url', 'reviewStatus', 'involved', 'involvementReasons', 'waitingForMyReply'].sort());
 });
 
 test('category snapshots expire at thirty seconds and refresh invalidates both', async () => {
@@ -255,7 +255,7 @@ test('a complete review batch needs only one request', async () => {
 });
 
 test('review count crosses hidden pending pages and code comment replies establish participation', async () => {
-  const fixture = enrichmentTransport({reviewRows:[null,apiReview(2,'APPROVED')], codeComments:[{user:{id:7},body:'PRIVATE'}]});
+  const fixture = enrichmentTransport({reviewRows:[null,apiReview(2,'APPROVED')], codeComments:[{user:{id:7},created_at:'2026-12-01T00:01:00Z',body:'PRIVATE'}]});
   const result = await source({fullTransport:true,...fixture}).list();
   assert.equal(result.items[0].reviewStatus,'approved');
   assert.deepEqual(result.items[0].involvementReasons,['commented']);
@@ -267,11 +267,12 @@ test('team invitation uses the native account query and accepts ghost team actor
   const fixture = enrichmentTransport({reviewRows:[apiReview(1,'REQUEST_REVIEW',{user:{id:0},team:{id:3}})]});
   const result = await source({fullTransport:true,...fixture}).list();
   assert.equal(result.items[0].involved,true);
+  assert.equal(result.items[0].waitingForMyReply,false);
   assert.ok(fixture.calls.some(url=>url.searchParams.get('review_requested')==='true'));
 });
 
 test('general comments avoid extra review comment reads and use numeric identity', async () => {
-  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'COMMENT')], comments:[{user:{id:7}}]});
+  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'COMMENT')], comments:[{user:{id:7},created_at:'2026-12-01T00:01:00Z'}]});
   const result = await source({fullTransport:true,...fixture}).list();
   assert.deepEqual(result.items[0].involvementReasons,['commented']);
   assert.ok(!fixture.calls.some(url=>/\/reviews\/\d+\/comments$/.test(url.pathname)));
@@ -296,7 +297,7 @@ test('review page and request bounds explicitly fail and enrichment body uses th
 });
 
 test('concurrent selected-page readers share all enrichment work', async () => {
-  const fixture = enrichmentTransport({comments:[{user:{id:7}}],delay:2});
+  const fixture = enrichmentTransport({comments:[{user:{id:7},created_at:'2026-12-01T00:01:00Z'}],delay:2});
   const s = source({fullTransport:true,...fixture});
   await Promise.all([s.list(),s.list()]);
   assert.equal(fixture.calls.filter(url=>/\/pulls\/1$/.test(url.pathname)).length,1);
@@ -329,11 +330,70 @@ test('Gitea issue search IDs differ from pull IDs and nullable collections are v
 });
 
 test('deleted actors remain nonparticipants while valid summaries stay readable', async () => {
-  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'COMMENT',{user:{id:-1},comments_count:0})],comments:[{user:{id:-1}}],detailExtra:{user:{id:-1}}});
+  const fixture = enrichmentTransport({reviewRows:[apiReview(1,'COMMENT',{user:{id:-1},comments_count:0})],comments:[{user:{id:-1},created_at:'2026-12-01T00:01:00Z'}],detailExtra:{user:{id:-1}}});
   assert.equal((await source({fullTransport:true,...fixture}).list()).items[0].involved,false);
 });
 
-test('null comment entries fail with a sanitized Gitea format error', async () => {
-  const fixture = enrichmentTransport({comments:[null]});
-  await assert.rejects(source({fullTransport:true,...fixture}).list(),error=>error.code==='gitea_format');
+test('null or invalid-timestamp comment entries fail with a sanitized Gitea format error', async () => {
+  for (const comments of [[null], [{user:{id:7}}], [{user:{id:7},created_at:'not-a-date'}]]) {
+    const fixture = enrichmentTransport({comments});
+    await assert.rejects(source({fullTransport:true,...fixture}).list(),error=>error.code==='gitea_format');
+  }
+});
+
+test('waitingForMyReply reads comments for open personal review requests and short-circuits on reply', async () => {
+  const req = apiReview(1,'REQUEST_REVIEW',{user:{id:7},submitted_at:'2026-12-01T10:00:00Z'});
+  const otherReview = apiReview(2,'COMMENT',{user:{id:2},submitted_at:'2026-12-01T09:00:00Z',comments_count:1});
+  const repliedGeneral = enrichmentTransport({
+    reviewRows:[otherReview,req],
+    comments:[{user:{id:7},created_at:'2026-12-01T10:05:00Z',body:'SECRET_REPLY'}],
+  });
+  const generalResult = await source({fullTransport:true,...repliedGeneral}).list();
+  assert.equal(generalResult.items[0].involved,true);
+  assert.equal(generalResult.items[0].waitingForMyReply,false);
+  assert.ok(!JSON.stringify(generalResult).includes('SECRET_REPLY'));
+  assert.ok(repliedGeneral.calls.some(url=>url.pathname.endsWith('/issues/1/comments')));
+  assert.ok(!repliedGeneral.calls.some(url=>/\/reviews\/\d+\/comments$/.test(url.pathname)));
+
+  const review3 = apiReview(3,'COMMENT',{user:{id:3},submitted_at:'2026-12-01T09:30:00Z',comments_count:1});
+  const repliedCode = enrichmentTransport({
+    reviewRows:[otherReview,review3,req],
+    comments:[{user:{id:7},created_at:'2026-12-01T09:50:00Z'}],
+    codeComments:[{user:{id:7},created_at:'2026-12-01T10:06:00Z',body:'SECRET_CODE'}],
+  });
+  const codeResult = await source({fullTransport:true,...repliedCode}).list();
+  assert.equal(codeResult.items[0].waitingForMyReply,false);
+  assert.ok(!JSON.stringify(codeResult).includes('SECRET_CODE'));
+  assert.equal(repliedCode.calls.filter(url=>/\/reviews\/\d+\/comments$/.test(url.pathname)).length,1);
+
+  const unanswered = enrichmentTransport({
+    reviewRows:[otherReview,req],
+    comments:[{user:{id:7},created_at:'2026-12-01T09:50:00Z'}],
+    codeComments:[{user:{id:2},created_at:'2026-12-01T10:06:00Z'}],
+  });
+  const unansweredResult = await source({fullTransport:true,...unanswered}).list();
+  assert.equal(unansweredResult.items[0].waitingForMyReply,true);
+});
+
+test('formal review reply or closed PR skips extra comment fetches for waitingForMyReply', async () => {
+  const req = apiReview(1,'REQUEST_REVIEW',{user:{id:7},submitted_at:'2026-12-01T10:00:00Z'});
+  const approved = apiReview(2,'APPROVED',{user:{id:7},submitted_at:'2026-12-01T10:05:00Z'});
+  const replied = enrichmentTransport({reviewRows:[req,approved]});
+  const openResult = await source({fullTransport:true,...replied}).list();
+  assert.equal(openResult.items[0].waitingForMyReply,false);
+  assert.ok(!replied.calls.some(url=>url.pathname.endsWith('/comments')));
+
+  const calls = [];
+  const closedSource = createGiteaSource({baseUrl:'https://gitea.example',apiToken:'secret',fetchImpl:async url=>{
+    const parsed = new URL(url);
+    calls.push(parsed.pathname);
+    if (parsed.pathname==='/api/v1/user') return response({id:7});
+    if (parsed.pathname.endsWith('/search')) return response([row(1,{state:'closed',pull_request:{merged:true}})]);
+    if (parsed.pathname.endsWith('/reviews')) return response([req]);
+    return response({...row(1,{state:'closed'}),user:{id:1},merged:true,requested_reviewers:[]});
+  }});
+  const history = await closedSource.list({category:'history'});
+  assert.equal(history.items[0].involved,true);
+  assert.equal(history.items[0].waitingForMyReply,false);
+  assert.ok(!calls.some(path=>path.endsWith('/comments')));
 });
