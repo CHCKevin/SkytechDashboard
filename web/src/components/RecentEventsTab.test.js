@@ -189,3 +189,29 @@ test('pending review summaries and accessible participation reasons render witho
   expect(screen.getByLabelText('我有參與：曾留言')).toBeTruthy();
   expect(screen.queryByText('無人審核')).toBeNull();
 });
+
+test('renders 等我回覆 directly below 我有參與 only when waitingForMyReply is true', async () => {
+  const result = data('pending', 1, 2);
+  result.items = [
+    { ...result.items[0], id: 1, title: 'needs reply', reviewStatus: 'waiting_review', involved: true, involvementReasons: ['review_requested'], waitingForMyReply: true },
+    { ...result.items[0], id: 2, title: 'already replied', reviewStatus: 'approved', involved: true, involvementReasons: ['review_requested', 'reviewed'], waitingForMyReply: false },
+  ];
+  listRecentEvents.mockResolvedValueOnce(result);
+  render(RecentEventsTab);
+  await screen.findByText('needs reply');
+  const waitingBadges = screen.getAllByText('等我回覆');
+  expect(waitingBadges).toHaveLength(1);
+  const firstRow = screen.getByText('needs reply').closest('tr');
+  const badges = firstRow.querySelectorAll('.event-badges > span');
+  expect([...badges].map(node => node.textContent)).toEqual(['我有參與', '等我回覆']);
+  const secondRow = screen.getByText('already replied').closest('tr');
+  expect(secondRow.textContent).toContain('我有參與');
+  expect(secondRow.textContent).not.toContain('等我回覆');
+
+  const history = data('history');
+  history.items[0] = { ...history.items[0], involved: true, involvementReasons: ['review_requested'], reviewStatus: null, waitingForMyReply: false };
+  listRecentEvents.mockResolvedValueOnce(history);
+  await userEvent.click(screen.getByRole('tab', { name: '已合併／已關閉' }));
+  await screen.findByText('已合併');
+  expect(screen.queryByText('等我回覆')).toBeNull();
+});
